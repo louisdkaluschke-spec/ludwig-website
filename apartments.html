@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apartments — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.apt-listing { background: var(--ivory); padding: 64px 48px 120px; }
+.apt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.apt-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+.no-results { text-align: center; padding: 100px 0; font-family: var(--serif); font-size: 24px; font-weight: 300; color: var(--mid); display: none; }
+.result-count { font-family: var(--sans); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(26,23,20,.38); margin-bottom: 44px; }
+.result-count span { color: var(--charcoal); font-weight: 400; }
+
+.map-section { background: var(--ivory); }
+.map-layout { display: grid; grid-template-columns: 360px 1fr; min-height: 640px; border-top: 1px solid rgba(26,23,20,.07); }
+.map-sidebar { overflow-y: auto; max-height: 640px; background: var(--ivory); scrollbar-width: thin; scrollbar-color: rgba(201,185,150,.4) transparent; border-right: 1px solid rgba(26,23,20,.08); }
+.map-apt-item { padding: 18px 24px; border-bottom: 1px solid rgba(26,23,20,.07); cursor: pointer; transition: background .2s; display: flex; gap: 14px; align-items: center; text-decoration: none; }
+.map-apt-item:hover { background: rgba(201,185,150,.06); }
+.map-apt-item.highlighted { background: rgba(201,185,150,.1); border-left: 2px solid var(--warm); }
+.map-apt-img { width: 68px; height: 68px; object-fit: cover; flex-shrink: 0; }
+.map-apt-info { flex: 1; min-width: 0; }
+.map-apt-district { font-family: var(--sans); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); margin-bottom: 2px; }
+.map-apt-name { font-family: var(--serif); font-size: 15px; font-weight: 300; color: var(--charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 4px 0 2px; }
+.map-apt-price { font-family: var(--serif); font-size: 16px; font-weight: 300; color: var(--charcoal); }
+.map-apt-price small { font-family: var(--sans); font-size: 10px; color: var(--mid); }
+#map-full { height: 640px; }
+.map-section-header { padding: 48px 48px 32px; background: var(--ivory); }
+
+/* active filter indicator — inherits from global style.css light theme */
+.filter-btn.active { color: var(--charcoal); border-bottom-color: var(--warm); }
+
+/* apt-card entrance animation (replaces IntersectionObserver-based .reveal) */
+@keyframes aptCardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.apt-card { animation: aptCardIn .55s cubic-bezier(.22,.61,.36,1) both; }
+.apt-spec svg { vertical-align: middle; opacity: .7; }
+
+/* ─── Leaflet popup overrides ─── */
+.leaflet-popup-content-wrapper {
+  background: var(--ivory) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.14) !important;
+  padding: 0 !important;
+  border: 1px solid rgba(26,23,20,.1) !important;
+  overflow: hidden;
+}
+.leaflet-popup-tip-container { display: none !important; }
+.leaflet-popup-content { margin: 0 !important; width: 280px !important; }
+.leaflet-popup-close-button {
+  color: var(--mid) !important;
+  font-size: 18px !important;
+  top: 8px !important;
+  right: 10px !important;
+  z-index: 10;
+}
+.lp-card { display: block; text-decoration: none; color: inherit; }
+.lp-img { width: 100%; height: 160px; object-fit: cover; display: block; }
+.lp-body { padding: 16px 18px 18px; }
+.lp-district { font-family: var(--sans); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 6px; }
+.lp-name { font-family: var(--serif); font-size: 18px; font-weight: 300; color: var(--charcoal); line-height: 1.2; margin-bottom: 10px; }
+.lp-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.lp-price { font-family: var(--serif); font-size: 20px; font-weight: 300; color: var(--charcoal); }
+.lp-price small { font-family: var(--sans); font-size: 11px; color: var(--mid); }
+.lp-rating { font-family: var(--sans); font-size: 11px; color: var(--warm); display: flex; gap: 4px; align-items: center; }
+.lp-cta { display: block; text-align: center; background: var(--warm); color: var(--charcoal); font-family: var(--sans); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; padding: 11px 0; transition: background .2s; }
+.lp-cta:hover { background: #b5a27d; }
+
+/* map marker price pill */
+.map-marker-pill {
+  background: var(--warm); color: var(--charcoal); font-family: var(--sans);
+  font-size: 11px; letter-spacing: 1px; padding: 7px 12px; white-space: nowrap;
+  border: 1px solid rgba(0,0,0,.1); box-shadow: 0 2px 10px rgba(0,0,0,.2);
+  cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s;
+  font-weight: 500;
+}
+.map-marker-pill:hover, .map-marker-pill.active {
+  background: var(--charcoal); color: var(--ivory); transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+
+/* map sidebar highlighted */
+.map-apt-item.highlighted { background: rgba(201,185,150,.12) !important; border-left: 2px solid var(--warm); }
+
+@media(max-width:900px){
+  .apt-grid { grid-template-columns: 1fr; }
+  .apt-listing { padding: 48px 24px 80px; }
+  .map-layout { grid-template-columns: 1fr; }
+  .map-sidebar { max-height: 340px; }
+  #map-full { height: 420px; }
+  .map-section-header { padding: 40px 24px 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html" class="active">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- PAGE HERO -->
+<div class="page-hero" style="padding-top:68px">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content">
+    <p class="page-hero-label">Ludwig Apartments</p>
+    <h1 class="page-hero-title">Alle<br><em>Unterkünfte</em></h1>
+  </div>
+</div>
+
+<!-- invisible anchor for #map deep-link from footer -->
+<div id="map" style="position:absolute;pointer-events:none"></div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filter-bar">
+  <div class="filter-inner">
+    <button class="filter-btn active" data-district="all">Alle</button>
+    <button class="filter-btn" data-district="Maxvorstadt">Maxvorstadt</button>
+    <button class="filter-btn" data-district="Schwabing">Schwabing</button>
+    <button class="filter-btn" data-district="Lehel">Lehel</button>
+    <button class="filter-btn" data-district="Altstadt">Altstadt</button>
+    <button class="filter-btn" data-district="Haidhausen">Haidhausen</button>
+    <button class="filter-btn" data-district="Bogenhausen">Bogenhausen</button>
+    <button class="filter-btn" data-district="Türkenviertel">Türkenviertel</button>
+    <div class="filter-spacer"></div>
+    <select class="filter-select" id="sort-select">
+      <option value="default">Sortierung</option>
+      <option value="price-asc">Preis aufsteigend</option>
+      <option value="price-desc">Preis absteigend</option>
+      <option value="rating">Bewertung</option>
+      <option value="size">Größe</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-btn active" id="view-grid">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="6" height="6"/><rect x="10" y="0" width="6" height="6"/><rect x="0" y="10" width="6" height="6"/><rect x="10" y="10" width="6" height="6"/></svg>
+        Raster
+      </button>
+      <button class="view-btn" id="view-map-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Karte
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- APARTMENT GRID -->
+<div class="apt-listing" id="grid-view">
+  <div class="section-inner">
+    <p class="result-count" id="result-count"><span>7</span> Apartments gefunden</p>
+    <div class="apt-grid" id="apt-grid"></div>
+    <div class="no-results" id="no-results">Keine Apartments für diese Auswahl gefunden.</div>
+  </div>
+</div>
+
+<!-- MAP VIEW -->
+<div class="map-section" id="map-view" style="display:none">
+  <div class="map-section-header">
+    <p class="section-label" style="color:var(--warm)">Kartenansicht</p>
+    <h2 class="section-title" style="color:var(--charcoal);margin-bottom:32px">Alle Lagen<br><em>auf einen Blick</em></h2>
+  </div>
+  <div class="map-layout">
+    <div class="map-sidebar" id="map-sidebar"></div>
+    <div id="map-full"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+        <div class="footer-social">
+          <a href="#">Instagram</a>
+          <a href="#">Airbnb</a>
+          <a href="#">WhatsApp</a>
+        </div>
+        <div class="footer-nl">
+          <p class="footer-nl-label">Newsletter</p>
+          <form id="newsletter-form" class="footer-nl-form">
+            <input class="footer-nl-input" type="email" placeholder="Ihre E-Mail-Adresse" required>
+            <button class="footer-nl-btn" type="submit">→</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+        <li><a href="apartment.html?id=tuerkenviertel">Türkenviertel</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/de.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+let currentDistrict = 'all';
+let currentSort = 'default';
+let mapInstance = null;
+const aptMarkers = {}; // id → Leaflet marker — for bidirectional sidebar↔map sync
+let mapDefaultCenter = [48.145, 11.585];
+let mapDefaultZoom = 12;
+
+// Read URL param for district
+const urlParams = new URLSearchParams(window.location.search);
+const paramDistrict = urlParams.get('district');
+if (paramDistrict) { currentDistrict = paramDistrict; }
+
+function getFiltered() {
+  let list = [...APARTMENTS];
+  if (currentDistrict !== 'all') list = list.filter(a => a.district === currentDistrict);
+  if (currentSort === 'price-asc') list.sort((a,b) => a.pricePerNight - b.pricePerNight);
+  else if (currentSort === 'price-desc') list.sort((a,b) => b.pricePerNight - a.pricePerNight);
+  else if (currentSort === 'rating') list.sort((a,b) => b.rating - a.rating);
+  else if (currentSort === 'size') list.sort((a,b) => b.size - a.size);
+  return list;
+}
+
+function renderGrid(animate) {
+  const list = getFiltered();
+  const grid = document.getElementById('apt-grid');
+  const count = document.getElementById('result-count');
+  const noRes = document.getElementById('no-results');
+  count.innerHTML = `<span>${list.length}</span> Apartment${list.length !== 1 ? 's' : ''} gefunden`;
+  noRes.style.display = list.length ? 'none' : 'block';
+
+  // Smooth fade-out → update → fade-in
+  const doRender = () => {
+    grid.innerHTML = list.map((a, i) => `
+      <a href="apartment.html?id=${a.id}" class="apt-card" style="animation-delay:${i * 0.06}s">
+        <div class="apt-img-wrap">
+          <img class="apt-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+          ${a.badge ? `<div class="apt-badge">${a.badge}</div>` : ''}
+          <div class="apt-img-price">
+            <span class="apt-img-price-val">${a.pricePerNight}</span><span class="apt-img-price-unit">€ / Nacht</span>
+          </div>
+        </div>
+        <div class="apt-body">
+          <p class="apt-district">${a.district}</p>
+          <h3 class="apt-name">${a.name}</h3>
+          <p class="apt-tagline">${a.shortDescription}</p>
+          <div class="apt-specs">
+            <span class="apt-spec">${icon('bed',14)} ${a.bedrooms} Schlafzimmer</span>
+            <span class="apt-spec">${icon('guests',14)} ${a.guests} Gäste</span>
+            <span class="apt-spec">${icon('size',14)} ${a.size} m²</span>
+            ${a.balcony ? `<span class="apt-spec">${icon('balcony',14)} Balkon</span>` : ''}
+          </div>
+          <div class="apt-footer">
+            <div class="apt-price-block">
+              <span class="apt-price-from">ab</span>
+              <span class="apt-price-num">${a.pricePerNight} <span style="font-family:var(--sans);font-size:13px;color:var(--mid)">€</span></span>
+              <span class="apt-price-unit">/ Nacht</span>
+            </div>
+            <div class="apt-rating">
+              <span class="apt-stars">${'★'.repeat(5)}</span>
+              <span class="apt-review-count">${a.rating} (${a.reviewCount})</span>
+            </div>
+          </div>
+          <div class="apt-cta">Apartment ansehen</div>
+        </div>
+      </a>`).join('');
+    grid.style.transition = 'opacity .35s ease, transform .35s ease';
+    grid.style.opacity = '1';
+    grid.style.transform = 'none';
+  };
+
+  if (animate) {
+    grid.style.transition = 'opacity .2s ease, transform .2s ease';
+    grid.style.opacity = '0';
+    grid.style.transform = 'translateY(10px)';
+    setTimeout(doRender, 220);
+  } else {
+    doRender();
+  }
+}
+
+function renderMapSidebar() {
+  const list = getFiltered();
+  const sidebar = document.getElementById('map-sidebar');
+  sidebar.innerHTML = `<div style="padding:16px 24px 12px;border-bottom:1px solid rgba(26,23,20,.07);background:var(--ivory);position:sticky;top:0;z-index:2">
+    <p style="font-family:var(--sans);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--warm);margin-bottom:4px">Standorte</p>
+    <p style="font-family:var(--serif);font-size:18px;font-weight:300;color:var(--charcoal)">${list.length} Apartments</p>
+  </div>` + list.map(a => `
+    <div class="map-apt-item" data-id="${a.id}" data-lat="${a.lat}" data-lng="${a.lng}" style="cursor:pointer">
+      <img class="map-apt-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+      <div class="map-apt-info">
+        <p class="map-apt-district">${a.district}</p>
+        <p class="map-apt-name">${a.name}</p>
+        <p class="map-apt-price">${a.pricePerNight} € <small>/ Nacht</small></p>
+      </div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(26,23,20,.25)" stroke-width="1.5"><path d="M9 18l6-6-6-6"/></svg>
+    </div>`).join('');
+
+  // Sidebar click → fly to apartment, zoom in, AND open popup
+  sidebar.querySelectorAll('.map-apt-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (!mapInstance) return;
+      const id  = item.dataset.id;
+      const lat = parseFloat(item.dataset.lat);
+      const lng = parseFloat(item.dataset.lng);
+      mapInstance.flyTo([lat, lng], 16, { duration: .85 });
+      // Open the marker's popup once the fly animation lands
+      const marker = aptMarkers[id];
+      if (marker) {
+        setTimeout(() => marker.openPopup(), 880);
+      }
+    });
+
+    // Hover sidebar item → highlight matching marker on map
+    item.addEventListener('mouseenter', () => {
+      const id = item.dataset.id;
+      const marker = aptMarkers[id];
+      if (marker) {
+        const el = marker.getElement();
+        if (el) el.querySelector('.map-marker-pill')?.classList.add('active');
+      }
+    });
+    item.addEventListener('mouseleave', () => {
+      const id = item.dataset.id;
+      const marker = aptMarkers[id];
+      if (marker) {
+        const el = marker.getElement();
+        if (el) el.querySelector('.map-marker-pill')?.classList.remove('active');
+      }
+    });
+  });
+}
+
+function initMap() {
+  if (mapInstance) return;
+  const el = document.getElementById('map-full');
+  if (!el || typeof L === 'undefined') return;
+
+  mapInstance = L.map(el, { scrollWheelZoom: false, zoomControl: false })
+    .setView(mapDefaultCenter, mapDefaultZoom);
+
+  // Custom zoom control position
+  L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+
+  // Reset-View button — returns to overview of all apartments
+  const ResetView = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd: function() {
+      const btn = L.DomUtil.create('button', 'leaflet-bar map-reset-view');
+      btn.type = 'button';
+      btn.title = 'Übersicht aller Apartments';
+      btn.innerHTML = '⤢';
+      btn.style.cssText = 'background:var(--ivory);color:var(--charcoal);width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;border:none;border-bottom:1px solid rgba(0,0,0,.2);font-family:var(--sans)';
+      L.DomEvent.disableClickPropagation(btn);
+      L.DomEvent.on(btn, 'click', () => {
+        // Fit to bounds of all currently filtered apartments
+        const list = getFiltered();
+        if (list.length) {
+          try {
+            const bounds = L.latLngBounds(list.map(a => [a.lat, a.lng]));
+            mapInstance.flyToBounds(bounds.pad(0.25), { duration: .7 });
+          } catch(e) {
+            mapInstance.flyTo(mapDefaultCenter, mapDefaultZoom, { duration: .7 });
+          }
+        } else {
+          mapInstance.flyTo(mapDefaultCenter, mapDefaultZoom, { duration: .7 });
+        }
+        mapInstance.closePopup();
+      });
+      return btn;
+    }
+  });
+  new ResetView().addTo(mapInstance);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO', maxZoom: 19
+  }).addTo(mapInstance);
+
+  APARTMENTS.forEach(a => {
+    // Price pill marker
+    const pillEl = document.createElement('div');
+    pillEl.className = 'map-marker-pill';
+    pillEl.textContent = a.pricePerNight + ' €';
+
+    const markerIcon = L.divIcon({
+      className: '',
+      html: pillEl.outerHTML,
+      iconSize: [72, 32],
+      iconAnchor: [36, 32]
+    });
+
+    // Rich popup card
+    const popupHtml = `
+      <a class="lp-card" href="apartment.html?id=${a.id}">
+        <img class="lp-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+        <div class="lp-body">
+          <p class="lp-district">${a.district}</p>
+          <p class="lp-name">${a.name}</p>
+          <div class="lp-meta">
+            <span class="lp-price">${a.pricePerNight} € <small>/ Nacht</small></span>
+            <span class="lp-rating">★ ${a.rating} <span style="color:var(--mid)">(${a.reviewCount})</span></span>
+          </div>
+        </div>
+        <span class="lp-cta">Apartment ansehen</span>
+      </a>`;
+
+    const marker = L.marker([a.lat, a.lng], { icon: markerIcon })
+      .addTo(mapInstance)
+      .bindPopup(popupHtml, {
+        className: 'ludwig-popup',
+        maxWidth: 280,
+        minWidth: 280,
+        offset: [0, -8]
+      });
+
+    // Register for bidirectional sidebar↔marker sync
+    aptMarkers[a.id] = marker;
+
+    // Marker hover → highlight sidebar item
+    marker.on('mouseover', () => {
+      const sidebarItem = document.querySelector(`.map-apt-item[data-id="${a.id}"]`);
+      if (sidebarItem) {
+        sidebarItem.classList.add('highlighted');
+        sidebarItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    marker.on('mouseout', () => {
+      // Only un-highlight on mouseout if popup is closed (otherwise keep highlight while popup open)
+      if (!marker.isPopupOpen()) {
+        document.querySelector(`.map-apt-item[data-id="${a.id}"]`)?.classList.remove('highlighted');
+      }
+    });
+
+    // Sync sidebar highlight with marker open/close
+    marker.on('popupopen', () => {
+      document.querySelectorAll('.map-apt-item').forEach(el => {
+        el.classList.toggle('highlighted', el.dataset.id === a.id);
+      });
+      // Scroll sidebar item into view
+      const sidebarItem = document.querySelector(`.map-apt-item[data-id="${a.id}"]`);
+      if (sidebarItem) sidebarItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    marker.on('popupclose', () => {
+      document.querySelectorAll('.map-apt-item').forEach(el => el.classList.remove('highlighted'));
+    });
+  });
+
+  // After all markers added — fit map to bounds of all visible apartments (better than fixed default)
+  try {
+    const visibleApts = getFiltered();
+    if (visibleApts.length > 1) {
+      const bounds = L.latLngBounds(visibleApts.map(a => [a.lat, a.lng]));
+      mapInstance.fitBounds(bounds.pad(0.25));
+    } else if (visibleApts.length === 1) {
+      mapInstance.setView([visibleApts[0].lat, visibleApts[0].lng], 14);
+    }
+  } catch(e){}
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn[data-district]').forEach(btn => {
+  if (currentDistrict === btn.dataset.district) { btn.classList.add('active'); }
+  else if (currentDistrict === 'all' && btn.dataset.district === 'all') { btn.classList.add('active'); }
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDistrict = btn.dataset.district;
+    renderGrid(true);
+    renderMapSidebar();
+  });
+});
+
+document.getElementById('sort-select')?.addEventListener('change', e => {
+  currentSort = e.target.value;
+  renderGrid(true);
+});
+
+// View toggle
+const gridView = document.getElementById('grid-view');
+const mapView  = document.getElementById('map-view');
+document.getElementById('view-grid')?.addEventListener('click', () => {
+  gridView.style.display = 'block'; mapView.style.display = 'none';
+  document.getElementById('view-grid').classList.add('active');
+  document.getElementById('view-map-btn').classList.remove('active');
+});
+document.getElementById('view-map-btn')?.addEventListener('click', () => {
+  gridView.style.display = 'none'; mapView.style.display = 'block';
+  document.getElementById('view-map-btn').classList.add('active');
+  document.getElementById('view-grid').classList.remove('active');
+  renderMapSidebar();
+  // Scroll map into view first, then init/resize so Leaflet knows the container dimensions
+  mapView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    initMap();
+    if (mapInstance) mapInstance.invalidateSize();
+  }, 120);
+});
+
+// Hash #map → open map view
+if (window.location.hash === '#map') {
+  setTimeout(() => { document.getElementById('view-map-btn')?.click(); }, 300);
+}
+
+renderGrid();
+</script>
+</body>
+</html>

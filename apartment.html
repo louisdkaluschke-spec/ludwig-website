@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apartment — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.detail-layout { display: grid; grid-template-columns: 1fr 380px; gap: 72px; padding: 52px 48px 120px; max-width: 1248px; margin: 0 auto; }
+.detail-main {}
+.detail-sidebar { position: relative; }
+
+/* Breadcrumb */
+.breadcrumb { padding: 22px 48px 0; max-width: 1248px; margin: 0 auto; font-family: var(--sans); font-size: 10.5px; letter-spacing: 1.5px; color: var(--mid); display: flex; gap: 10px; align-items: center; }
+.breadcrumb a { color: var(--mid); text-decoration: none; transition: color .25s; }
+.breadcrumb a:hover { color: var(--warm); }
+.breadcrumb span { opacity: .35; }
+
+/* Detail info */
+.detail-header { margin-bottom: 40px; }
+.detail-district { font-family: var(--sans); font-size: 9px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 14px; }
+.detail-title { font-family: var(--serif); font-size: clamp(34px,4.5vw,58px); font-weight: 300; line-height: 1.05; margin-bottom: 20px; }
+.detail-specs { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--light); }
+.detail-spec { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 12.5px; color: var(--mid); }
+.detail-spec svg { opacity: .65; flex-shrink: 0; }
+.detail-rating { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 13px; color: var(--charcoal); }
+.detail-rating .stars { color: var(--warm); }
+.detail-rule { height: 1px; background: var(--light); margin: 36px 0; }
+.detail-section-title { font-family: var(--serif); font-size: 28px; font-weight: 300; margin-bottom: 20px; }
+.detail-body { font-family: var(--sans); font-size: 14.5px; font-weight: 300; line-height: 1.95; color: var(--mid); }
+.detail-map { height: 300px; margin-top: 24px; }
+.detail-address { font-family: var(--sans); font-size: 13px; color: var(--mid); margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+
+/* Similar */
+.similar { background: var(--light); padding: 96px 48px 108px; }
+.similar-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; margin-top: 44px; }
+
+/* Force nav to always appear scrolled (light) — no dark hero on this page */
+#navbar { background: rgba(250,248,244,.97) !important; backdrop-filter: blur(16px) !important; border-bottom: 1px solid var(--light) !important; height: 68px !important; box-shadow: 0 1px 20px rgba(0,0,0,.06) !important; }
+#navbar .nav-links a { color: var(--charcoal) !important; }
+#navbar .nav-btn { border-color: var(--charcoal) !important; color: var(--charcoal) !important; }
+#navbar .logo-white { display: none !important; }
+#navbar .logo-black { display: block !important; }
+#navbar .hamburger span { background: var(--charcoal) !important; }
+#navbar .nav-member { border-color: rgba(26,23,20,.25) !important; color: var(--mid) !important; }
+
+/* Gallery grid responsive */
+@media(max-width:900px){
+  .gallery-grid { grid-template-columns: 1fr !important; grid-template-rows: 280px 140px 140px !important; }
+  .gallery-grid-main { grid-row: auto; }
+}
+
+@media(max-width:1024px){
+  .detail-layout { grid-template-columns: 1fr; }
+  .detail-sidebar { position: static; }
+  .booking-widget { position: static; }
+  .similar-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:700px){
+  .detail-layout { padding: 40px 24px 80px; }
+  .breadcrumb { padding: 16px 24px 0; }
+  .similar { padding: 60px 24px; }
+  .similar-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html" class="active">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb" style="padding-top:84px" id="breadcrumb">
+  <a href="index.html">Start</a><span>›</span>
+  <a href="apartments.html">Apartments</a><span>›</span>
+  <span id="bc-name">…</span>
+</div>
+
+<!-- GALLERY -->
+<div style="padding: 20px 48px 0; max-width:1248px; margin:0 auto" id="gallery-wrap">
+  <div class="gallery-grid" id="gallery-grid">
+    <!-- populated by JS -->
+  </div>
+</div>
+
+<!-- GALLERY LIGHTBOX -->
+<div class="gallery-lightbox" id="galleryLightbox">
+  <button class="gallery-lightbox-close" id="lightboxClose">✕</button>
+  <button class="gallery-lightbox-nav prev" id="lightboxPrev">‹</button>
+  <img class="gallery-lightbox-img" id="lightboxImg" src="" alt="">
+  <button class="gallery-lightbox-nav next" id="lightboxNext">›</button>
+  <span class="gallery-lightbox-counter" id="lightboxCounter"></span>
+</div>
+
+<!-- DETAIL LAYOUT -->
+<div class="detail-layout">
+  <div class="detail-main">
+    <div class="detail-header" id="detail-header">
+      <p class="detail-district" id="detail-district"></p>
+      <h1 class="detail-title" id="detail-title"></h1>
+      <div class="detail-specs" id="detail-specs"></div>
+      <div class="detail-rating" id="detail-rating"></div>
+    </div>
+
+    <div class="detail-rule"></div>
+
+    <h2 class="detail-section-title">Über dieses Apartment</h2>
+    <p class="detail-body" id="detail-desc"></p>
+
+    <div class="detail-rule"></div>
+
+    <!-- HIGHLIGHTS -->
+    <div id="highlights-section">
+      <h2 class="detail-section-title">Das Besondere</h2>
+      <div id="detail-highlights" style="display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:32px"></div>
+    </div>
+
+    <div class="detail-rule"></div>
+
+    <h2 class="detail-section-title">Ausstattung & Services</h2>
+    <div class="amenities-grid" id="amenities-grid"></div>
+
+    <div class="detail-rule"></div>
+
+    <h2 class="detail-section-title">Lage</h2>
+    <div class="detail-map" id="detail-map"></div>
+    <p class="detail-address" id="detail-address">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </p>
+
+    <!-- NEARBY POIs -->
+    <div id="nearby-section" style="margin-top:28px">
+      <p style="font-family:var(--sans);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--warm);margin-bottom:16px">In der Nähe</p>
+      <div id="detail-nearby" style="display:grid;grid-template-columns:1fr 1fr;gap:0"></div>
+    </div>
+
+    <div class="detail-rule"></div>
+
+    <h2 class="detail-section-title">Gästebewertungen</h2>
+    <div id="detail-reviews-score" style="display:flex;align-items:center;gap:32px;padding:28px 0;border-bottom:1px solid var(--light);margin-bottom:24px"></div>
+    <div id="detail-reviews" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:0"></div>
+
+    <div class="detail-rule"></div>
+
+    <!-- INQUIRY FORM -->
+    <h2 class="detail-section-title">Anfrage senden</h2>
+    <p class="detail-body" style="margin-bottom:32px">Haben Sie Fragen zu diesem Apartment oder möchten Sie eine Buchungsanfrage stellen? Wir melden uns innerhalb von 24 Stunden bei Ihnen.</p>
+    <form class="form-grid" id="inquiry-form" action="https://formspree.io/f/your-form-id" method="POST">
+      <input type="hidden" name="apartment" id="form-apt-name">
+      <div class="form-field"><label class="form-label">Vorname</label><input class="form-input" name="firstName" type="text" required></div>
+      <div class="form-field"><label class="form-label">Nachname</label><input class="form-input" name="lastName" type="text" required></div>
+      <div class="form-field"><label class="form-label">E-Mail</label><input class="form-input" name="email" type="email" required></div>
+      <div class="form-field"><label class="form-label">Telefon</label><input class="form-input" name="phone" type="tel"></div>
+      <div class="form-field"><label class="form-label">Anreise</label><input class="form-input" id="inq-checkin" name="checkin" placeholder="Datum wählen"></div>
+      <div class="form-field"><label class="form-label">Abreise</label><input class="form-input" id="inq-checkout" name="checkout" placeholder="Datum wählen"></div>
+      <div class="form-field full"><label class="form-label">Anzahl Gäste</label>
+        <select class="form-select" name="guests">
+          <option>1 Gast</option><option>2 Gäste</option><option>3 Gäste</option>
+          <option>4 Gäste</option><option>5 Gäste</option><option>6 Gäste</option>
+        </select>
+      </div>
+      <div class="form-field full"><label class="form-label">Nachricht</label><textarea class="form-textarea" name="message" placeholder="Teilen Sie uns gerne besondere Wünsche oder Fragen mit…"></textarea></div>
+      <div class="form-field full">
+        <button class="btn-dark" type="submit" style="padding:18px 48px">Anfrage senden</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- SIDEBAR: BOOKING WIDGET -->
+  <div class="detail-sidebar">
+    <div class="booking-widget">
+      <p class="bw-title">Verfügbarkeit prüfen</p>
+      <div class="bw-price-row">
+        <span class="bw-price-num" id="bw-price-base" data-price="200">200</span>
+        <span class="bw-price-unit">€ / Nacht</span>
+      </div>
+
+      <div class="bw-dates">
+        <div class="bw-field">
+          <label class="bw-label">Anreise</label>
+          <input class="bw-input" id="bw-checkin" placeholder="Datum">
+        </div>
+        <div class="bw-field">
+          <label class="bw-label">Abreise</label>
+          <input class="bw-input" id="bw-checkout" placeholder="Datum">
+        </div>
+      </div>
+
+      <div class="bw-field">
+        <label class="bw-label">Gäste</label>
+        <select class="bw-input" id="bw-guests">
+          <option>1 Gast</option><option selected>2 Gäste</option>
+          <option>3 Gäste</option><option>4 Gäste</option>
+          <option>5 Gäste</option><option>6 Gäste</option>
+        </select>
+      </div>
+
+      <div class="bw-rule"></div>
+      <div class="bw-breakdown">
+        <div class="bw-row"><span id="bw-nights">Wählen Sie Daten</span><span id="bw-subtotal"></span></div>
+        <div class="bw-row"><span>Servicegebühr (12%)</span><span id="bw-fee"></span></div>
+        <div class="bw-row total"><span>Gesamt</span><span id="bw-total" class="bw-total-val"></span></div>
+      </div>
+
+      <button class="bw-submit" id="bw-book-btn">Direkt buchen</button>
+      <a class="bw-airbnb" id="bw-airbnb-link" href="#" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#ff5a5f" style="flex-shrink:0"><path d="M11.996 0C5.374 0 .001 5.373.001 12S5.374 24 11.996 24 24 18.627 24 12 18.618 0 11.996 0zm4.601 17.2c-.4.92-1.17 1.52-2.08 1.52-.53 0-1.02-.16-1.52-.5l-2.99-2.13-2.99 2.13c-.5.34-.99.5-1.52.5-.91 0-1.68-.6-2.08-1.52-.53-1.22-.04-2.61.93-3.29l3.07-2.19-.01-.01V7.2c0-1.29 1.01-2.33 2.25-2.33 1.24 0 2.25 1.04 2.25 2.33v4.51l-.01.01 3.07 2.19c.97.68 1.46 2.07.93 3.29z"/></svg>
+        Auf Airbnb ansehen
+      </a>
+      <p class="bw-note">Keine Buchungsgebühren bei Direktbuchung.<br>Kostenlose Stornierung bis 7 Tage vor Anreise.</p>
+      <div class="bw-trust">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        SSL-gesichert · Sichere Zahlung
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMILAR APARTMENTS -->
+<div class="similar">
+  <div class="section-inner">
+    <p class="section-label">Weitere Apartments</p>
+    <h2 class="section-title">Das könnte Sie<br><em>auch interessieren</em></h2>
+    <div class="similar-grid" id="similar-grid"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/de.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+const id = new URLSearchParams(window.location.search).get('id') || 'maxvorstadt';
+const apt = APARTMENTS.find(a => a.id === id) || APARTMENTS[0];
+
+// Page title
+document.title = apt.name + ' — LUDWIG München';
+
+// Breadcrumb
+document.getElementById('bc-name').textContent = apt.name;
+
+// ─── GALLERY (Highstay grid: main + 2 sub images) ───
+(function buildGallery() {
+  const grid = document.getElementById('gallery-grid');
+  const imgs = apt.images;
+  // Use 2 subs to match CSS two-row layout (col 1 = main full height, col 2 = 2 stacked)
+  const subs = imgs.slice(1, 3);
+  const hasMore = imgs.length > 3;
+
+  let html = `<div class="gallery-grid-main" data-idx="0"><img src="${imgs[0]}" alt="${apt.name}"></div>`;
+  subs.forEach((src, i) => {
+    const isLast = (i === subs.length - 1) && hasMore;
+    html += `<div class="gallery-grid-sub${isLast ? ' last' : ''}" data-idx="${i + 1}"><img src="${src}" alt="${apt.name} ${i + 2}" loading="lazy"></div>`;
+  });
+  grid.innerHTML = html;
+
+  // Lightbox wiring
+  const lightbox = document.getElementById('galleryLightbox');
+  const lbImg    = document.getElementById('lightboxImg');
+  const lbCount  = document.getElementById('lightboxCounter');
+  let lbIdx = 0;
+
+  function openLightbox(idx) {
+    lbIdx = idx;
+    lbImg.src = imgs[lbIdx];
+    lbCount.textContent = `${lbIdx + 1} / ${imgs.length}`;
+    lightbox.classList.add('open');
+  }
+
+  grid.querySelectorAll('[data-idx]').forEach(el => {
+    el.addEventListener('click', () => openLightbox(parseInt(el.dataset.idx)));
+  });
+
+  document.getElementById('lightboxClose').addEventListener('click', () => lightbox.classList.remove('open'));
+  document.getElementById('lightboxPrev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + imgs.length) % imgs.length; lbImg.src = imgs[lbIdx]; lbCount.textContent = `${lbIdx+1} / ${imgs.length}`; });
+  document.getElementById('lightboxNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % imgs.length; lbImg.src = imgs[lbIdx]; lbCount.textContent = `${lbIdx+1} / ${imgs.length}`; });
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (!lightbox.classList.contains('open')) return; if (e.key === 'ArrowLeft') document.getElementById('lightboxPrev').click(); if (e.key === 'ArrowRight') document.getElementById('lightboxNext').click(); if (e.key === 'Escape') lightbox.classList.remove('open'); });
+})();
+
+// ─── DETAIL HEADER ───
+document.getElementById('detail-district').textContent = apt.district;
+document.getElementById('detail-title').textContent = apt.name;
+document.getElementById('detail-specs').innerHTML = [
+  `<span class="detail-spec">${icon('bed',15)} ${apt.bedrooms} Schlafzimmer</span>`,
+  `<span class="detail-spec">${icon('bath',15)} ${apt.bathrooms} Bad</span>`,
+  `<span class="detail-spec">${icon('guests',15)} bis ${apt.guests} Gäste</span>`,
+  `<span class="detail-spec">${icon('size',15)} ${apt.size} m²</span>`,
+  `<span class="detail-spec">${icon('floor',15)} ${apt.floor}</span>`,
+  apt.balcony ? `<span class="detail-spec">${icon('balcony',15)} Balkon/Terrasse</span>` : ''
+].join('');
+document.getElementById('detail-rating').innerHTML = `
+  <span class="stars" style="color:var(--warm)">${'★'.repeat(5)}</span>
+  <strong>${apt.rating}</strong>
+  <span style="color:var(--mid)">(${apt.reviewCount} Bewertungen)</span>
+  <span style="color:var(--mid)">·</span>
+  <span style="color:var(--mid)">${apt.district}, München</span>`;
+
+// ─── DESCRIPTION ───
+document.getElementById('detail-desc').innerHTML = apt.description.replace(/\n/g, '<br><br>');
+
+// ─── HIGHLIGHTS ───
+if (apt.highlights && apt.highlights.length) {
+  document.getElementById('detail-highlights').innerHTML = apt.highlights.map(h => `
+    <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--light)">
+      <span style="width:28px;height:1px;background:var(--warm);flex-shrink:0;display:block"></span>
+      <span style="font-family:var(--sans);font-size:13px;color:var(--charcoal)">${h}</span>
+    </div>`).join('');
+} else {
+  document.getElementById('highlights-section').style.display = 'none';
+  document.getElementById('highlights-section').previousElementSibling.style.display = 'none';
+}
+
+// ─── AMENITIES ───
+document.getElementById('amenities-grid').innerHTML = apt.amenities.map(a =>
+  `<div class="amenity-item"><span class="amenity-icon">${icon(a.icon, 20)}</span>${a.label}</div>`
+).join('');
+
+// ─── LOCATION MAP ───
+const mapEl = document.getElementById('detail-map');
+const detailMap = L.map(mapEl, { scrollWheelZoom: false }).setView([apt.lat, apt.lng], 15);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19
+}).addTo(detailMap);
+const markerIcon = L.divIcon({
+  className: '',
+  html: `<div style="width:16px;height:16px;background:#c9b996;border-radius:50%;border:3px solid #1a1714;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>`,
+  iconSize: [16,16], iconAnchor: [8,8]
+});
+L.marker([apt.lat, apt.lng], { icon: markerIcon })
+  .addTo(detailMap)
+  .bindPopup(`<div class="map-popup-name">${apt.name}</div><div class="map-popup-district">${apt.district}</div><div class="map-popup-price">${apt.pricePerNight} € <span>/ Nacht</span></div>`);
+document.getElementById('detail-address').innerHTML = `
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+  ${apt.address}`;
+
+// ─── NEARBY POIs ───
+if (apt.nearby && apt.nearby.length) {
+  document.getElementById('detail-nearby').innerHTML = apt.nearby.map(p => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--light);gap:20px">
+      <span style="font-family:var(--sans);font-size:13px;color:var(--charcoal)">${p.name}</span>
+      <span style="font-family:var(--sans);font-size:11px;color:var(--warm);white-space:nowrap">${p.time}</span>
+    </div>`).join('');
+} else {
+  document.getElementById('nearby-section').style.display = 'none';
+}
+
+// ─── REVIEWS ───
+const aptReviews = REVIEWS.filter(r => r.aptId === apt.id);
+const reviewsToShow = aptReviews.length ? aptReviews : REVIEWS.slice(0, 2);
+
+// Score bar
+document.getElementById('detail-reviews-score').innerHTML = `
+  <div>
+    <div style="font-family:var(--serif);font-size:52px;font-weight:300;color:var(--charcoal);line-height:1">${apt.rating}</div>
+    <div style="color:var(--warm);font-size:14px;letter-spacing:2px;margin:4px 0">★★★★★</div>
+    <div style="font-family:var(--sans);font-size:11px;color:var(--mid);letter-spacing:1px">${apt.reviewCount} Bewertungen</div>
+  </div>
+  <div style="flex:1;border-left:1px solid var(--light);padding-left:32px">
+    <p style="font-family:var(--sans);font-size:12px;color:var(--mid);line-height:1.8">Unsere Gäste schätzen besonders die Lage, die Ausstattung und den persönlichen Service. ${apt.reviewCount} verifizierte Bewertungen sprechen für sich.</p>
+  </div>`;
+
+document.getElementById('detail-reviews').innerHTML = reviewsToShow.map(r => `
+  <div class="review-card">
+    <div class="review-platform-badge">${r.platform}</div>
+    <div class="review-quote">"</div>
+    <div class="review-stars">${Array.from({length:r.rating}, () => '<span class="review-star">★</span>').join('')}</div>
+    <p class="review-text">${r.text}</p>
+    <div class="review-footer">
+      <div class="review-avatar" style="background:${r.color}">${r.initials}</div>
+      <div>
+        <p class="review-author-name">${r.name}</p>
+        <p class="review-author-meta">${r.location} · ${r.date}</p>
+      </div>
+    </div>
+  </div>`).join('');
+
+// ─── BOOKING WIDGET ───
+const priceEl = document.getElementById('bw-price-base');
+priceEl.textContent = apt.pricePerNight;
+priceEl.dataset.price = apt.pricePerNight;
+
+document.getElementById('bw-book-btn').addEventListener('click', () => {
+  window.location.href = apt.stripeUrl || 'buchung.html?id=' + apt.id;
+});
+document.getElementById('bw-airbnb-link').href = apt.airbnbUrl;
+
+// Form apt name
+document.getElementById('form-apt-name').value = apt.name;
+
+// Flatpickr for inquiry form
+if (typeof flatpickr !== 'undefined') {
+  const fpIn = flatpickr('#inq-checkin', { locale:'de', dateFormat:'d. M Y', minDate:'today', onChange:([d]) => fpOut.set('minDate',d) });
+  const fpOut = flatpickr('#inq-checkout', { locale:'de', dateFormat:'d. M Y', minDate:'today' });
+}
+
+// Similar apartments
+document.getElementById('similar-grid').innerHTML = APARTMENTS
+  .filter(a => a.id !== apt.id)
+  .slice(0, 3)
+  .map(a => `
+    <a href="apartment.html?id=${a.id}" class="apt-card" style="text-decoration:none;color:inherit">
+      <div class="apt-img-wrap">
+        <img class="apt-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+        ${a.badge ? `<div class="apt-badge">${a.badge}</div>` : ''}
+      </div>
+      <div class="apt-body">
+        <p class="apt-district">${a.district}</p>
+        <h3 class="apt-name">${a.name}</h3>
+        <p class="apt-tagline">${a.shortDescription}</p>
+        <div class="apt-specs">
+          <span class="apt-spec">${icon('bed',14)} ${a.bedrooms} Schlafzimmer</span>
+          <span class="apt-spec">${icon('guests',14)} ${a.guests} Gäste</span>
+          <span class="apt-spec">${icon('size',14)} ${a.size} m²</span>
+        </div>
+        <div class="apt-footer">
+          <div class="apt-price-block">
+            <span class="apt-price-from">ab</span>
+            <span class="apt-price-num">${a.pricePerNight} <span style="font-family:var(--sans);font-size:14px;color:var(--mid)">€</span></span>
+            <span class="apt-price-unit">/ Nacht</span>
+          </div>
+          <div class="apt-rating">
+            <span class="apt-stars">${'★'.repeat(5)}</span>
+            <span class="apt-review-count">${a.rating} (${a.reviewCount})</span>
+          </div>
+        </div>
+        <div class="apt-cta">Apartment ansehen</div>
+      </div>
+    </a>`).join('');
+</script>
+</body>
+</html>

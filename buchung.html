@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anfrage stellen — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.booking-page { padding: 72px 48px 120px; }
+.booking-layout { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 380px; gap: 80px; }
+
+/* "Bald verfügbar"-Variante der payment-option (visuell deaktiviert) */
+.payment-option.payment-option-disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
+.payment-option.payment-option-disabled .payment-option-title { color: var(--mid); }
+
+/* Steps */
+.steps { display: flex; gap: 0; margin-bottom: 56px; }
+.step { display: flex; align-items: center; gap: 14px; flex: 1; }
+.step-num {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--light);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--sans); font-size: 11px; letter-spacing: 1px; color: var(--mid);
+  flex-shrink: 0; transition: all .35s;
+}
+.step.active .step-num { background: var(--warm); border-color: var(--warm); color: var(--charcoal); }
+.step.done .step-num { background: var(--charcoal); border-color: var(--charcoal); color: var(--ivory); }
+.step-label { font-family: var(--sans); font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--mid); transition: color .35s; }
+.step.active .step-label { color: var(--charcoal); font-weight: 400; }
+.step-line { flex: 1; height: 1px; background: var(--light); margin: 0 16px; }
+
+/* Form panels */
+.form-panel { display: none; }
+.form-panel.active { display: block; animation: panelFadeIn .35s ease; }
+@keyframes panelFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.form-panel-title { font-family: var(--serif); font-size: 40px; font-weight: 300; margin-bottom: 10px; line-height: 1.05; }
+.form-panel-sub { font-family: var(--sans); font-size: 13.5px; color: var(--mid); margin-bottom: 44px; line-height: 1.8; }
+
+/* Apartment picker */
+.apt-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 32px; }
+.apt-pick-card {
+  border: 1px solid var(--light); padding: 20px; cursor: pointer; transition: all .3s;
+  display: flex; gap: 16px; align-items: center;
+}
+.apt-pick-card:hover { border-color: var(--warm); box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+.apt-pick-card.selected { border-color: var(--charcoal); background: var(--charcoal); }
+.apt-pick-card.selected .apt-pick-name, .apt-pick-card.selected .apt-pick-district { color: var(--ivory); }
+.apt-pick-card.selected .apt-pick-price { color: var(--warm); }
+.apt-pick-img { width: 60px; height: 60px; object-fit: cover; flex-shrink: 0; }
+.apt-pick-name { font-family: var(--serif); font-size: 16px; font-weight: 300; margin-bottom: 4px; }
+.apt-pick-district { font-family: var(--sans); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); }
+.apt-pick-price { font-family: var(--serif); font-size: 18px; font-weight: 300; color: var(--mid); margin-top: 5px; }
+
+/* Navigation buttons */
+.form-nav { display: flex; gap: 14px; margin-top: 40px; }
+.btn-next {
+  font-family: var(--sans); font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase;
+  padding: 18px 48px; background: var(--charcoal); color: var(--ivory); border: none;
+  cursor: pointer; transition: background .3s, color .3s;
+}
+.btn-next:hover { background: var(--warm); color: var(--charcoal); }
+.btn-back {
+  font-family: var(--sans); font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase;
+  padding: 18px 32px; background: transparent; color: var(--mid); border: 1px solid var(--light);
+  cursor: pointer; transition: all .3s;
+}
+.btn-back:hover { border-color: var(--charcoal); color: var(--charcoal); }
+
+/* Summary box */
+.summary-box { background: var(--charcoal); padding: 40px 36px; position: sticky; top: 92px; }
+.summary-title { font-family: var(--sans); font-size: 8.5px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 28px; }
+.summary-apt-img { width: 100%; height: 190px; object-fit: cover; margin-bottom: 22px; }
+.summary-apt-name { font-family: var(--serif); font-size: 23px; font-weight: 300; color: var(--ivory); margin-bottom: 5px; }
+.summary-apt-district { font-family: var(--sans); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 24px; }
+.summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.summary-row-label { font-family: var(--sans); font-size: 12px; color: rgba(250,248,244,.45); }
+.summary-row-val { font-family: var(--sans); font-size: 12px; color: var(--ivory); }
+.summary-rule { height: 1px; background: rgba(255,255,255,.08); margin: 20px 0; }
+.summary-total { display: flex; justify-content: space-between; align-items: flex-end; }
+.summary-total-label { font-family: var(--sans); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(250,248,244,.7); }
+.summary-total-val { font-family: var(--serif); font-size: 30px; font-weight: 300; color: var(--ivory); }
+.summary-empty { text-align: center; padding: 44px 0; font-family: var(--serif); font-size: 18px; font-weight: 300; color: rgba(250,248,244,.25); line-height: 1.6; }
+
+/* Payment */
+.payment-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+.payment-option {
+  border: 1px solid var(--light); padding: 20px 24px; cursor: pointer;
+  display: flex; align-items: center; gap: 16px; transition: border-color .3s, box-shadow .3s;
+}
+.payment-option:hover { border-color: var(--warm); box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+.payment-option.selected { border-color: var(--charcoal); }
+.payment-option input[type=radio] { accent-color: var(--charcoal); width: 16px; height: 16px; }
+.payment-option-title { font-family: var(--sans); font-size: 13px; color: var(--charcoal); font-weight: 400; }
+.payment-option-desc { font-family: var(--sans); font-size: 11.5px; color: var(--mid); margin-top: 3px; line-height: 1.55; }
+.stripe-badge { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-family: var(--sans); font-size: 11px; color: var(--mid); }
+
+/* Success screen */
+.success-screen { display: none; text-align: center; padding: 80px 0 60px; }
+.success-screen.active { display: block; }
+.success-icon { font-size: 48px; margin-bottom: 28px; color: var(--warm); }
+.success-title { font-family: var(--serif); font-size: 46px; font-weight: 300; margin-bottom: 14px; line-height: 1.05; }
+.success-title em { font-style: italic; }
+.success-body { font-family: var(--sans); font-size: 15px; color: var(--mid); line-height: 1.9; max-width: 500px; margin: 0 auto 44px; }
+
+@media(max-width:1024px){
+  .booking-layout { grid-template-columns: 1fr; }
+  .summary-box { position: static; }
+}
+@media(max-width:700px){
+  .booking-page { padding: 80px 24px; }
+  .apt-picker { grid-template-columns: 1fr; }
+  .steps { flex-wrap: wrap; gap: 12px; }
+  .step-line { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar" style="background:rgba(250,248,244,.96);border-bottom:1px solid var(--light);height:68px">
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig" style="display:none">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig" style="display:block">
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="tel:+4989000000" class="nav-contact" style="color:var(--mid)">+49 89 000 000</a>
+    <div class="hamburger" id="hamburger"><span style="background:var(--charcoal)"></span><span style="background:var(--charcoal)"></span><span style="background:var(--charcoal)"></span></div>
+  </div>
+</header>
+
+<!-- BOOKING PAGE -->
+<div class="booking-page">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-label">Buchen Sie Ihr Apartment</p>
+    <h1 style="font-family:var(--serif);font-size:clamp(36px,5vw,64px);font-weight:300;margin-bottom:48px">Ihre Anfrage<br><em>in 3 Schritten</em></h1>
+
+    <!-- STEPS -->
+    <div class="steps" id="steps">
+      <div class="step active" data-step="1"><div class="step-num">1</div><span class="step-label">Apartment</span></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><div class="step-num">2</div><span class="step-label">Reisedaten</span></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3"><div class="step-num">3</div><span class="step-label">Anfrage senden</span></div>
+    </div>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="success-screen" style="max-width:600px;margin:0 auto">
+    <div class="success-icon">✓</div>
+    <h2 class="success-title">Anfrage<br><em>erfolgreich gesendet</em></h2>
+    <p class="success-body">Vielen Dank! Wir haben Ihre Anfrage erhalten und melden uns innerhalb von 24 Stunden bei Ihnen. Bitte prüfen Sie auch Ihren Spam-Ordner.</p>
+    <a href="index.html" class="btn-dark" style="display:inline-block;padding:18px 48px">Zurück zur Startseite</a>
+  </div>
+
+  <div class="booking-layout" id="booking-layout">
+    <!-- LEFT: FORM PANELS -->
+    <div>
+      <!-- STEP 1: APARTMENT SELECTION -->
+      <div class="form-panel active" id="panel-1">
+        <h2 class="form-panel-title">Apartment<br><em>wählen</em></h2>
+        <p class="form-panel-sub">Wählen Sie Ihre Wunschunterkunft. Alle unsere Apartments befinden sich in den schönsten Vierteln Münchens.</p>
+        <div class="apt-picker" id="apt-picker"></div>
+        <div class="form-nav">
+          <button class="btn-next" id="next-1">Weiter → Reisedaten</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: TRAVEL DATES -->
+      <div class="form-panel" id="panel-2">
+        <h2 class="form-panel-title">Ihre<br><em>Reisedaten</em></h2>
+        <p class="form-panel-sub">Wann möchten Sie anreisen? Wählen Sie Ihre Daten und die Anzahl der Gäste.</p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Anreise</label>
+            <input class="form-input" id="book-checkin" placeholder="Datum wählen" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Abreise</label>
+            <input class="form-input" id="book-checkout" placeholder="Datum wählen" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Anzahl Gäste</label>
+            <select class="form-select" id="book-guests">
+              <option>1 Gast</option><option selected>2 Gäste</option>
+              <option>3 Gäste</option><option>4 Gäste</option>
+              <option>5 Gäste</option><option>6 Gäste</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Aufenthaltsdauer</label>
+            <select class="form-select" id="book-duration">
+              <option>Kurzaufenthalt (1–6 Nächte)</option>
+              <option selected>Wochenaufenthalt (7–29 Nächte)</option>
+              <option>Langzeitaufenthalt (30+ Nächte)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn-back" id="back-2">← Zurück</button>
+          <button class="btn-next" id="next-2">Weiter → Kontaktdaten</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: CONTACT + PAYMENT -->
+      <div class="form-panel" id="panel-3">
+        <h2 class="form-panel-title">Ihre<br><em>Kontaktdaten</em></h2>
+        <p class="form-panel-sub">Fast geschafft. Geben Sie Ihre Kontaktdaten ein und wählen Sie Ihre bevorzugte Zahlungsweise.</p>
+
+        <form id="main-booking-form" action="https://formspree.io/f/your-form-id" method="POST">
+          <input type="hidden" id="form-apt" name="apartment">
+          <input type="hidden" id="form-checkin-hidden" name="checkin">
+          <input type="hidden" id="form-checkout-hidden" name="checkout">
+          <input type="hidden" id="form-guests-hidden" name="guests">
+
+          <div class="form-grid" style="margin-bottom:32px">
+            <div class="form-field">
+              <label class="form-label">Vorname</label>
+              <input class="form-input" name="firstName" type="text" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Nachname</label>
+              <input class="form-input" name="lastName" type="text" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label">E-Mail-Adresse</label>
+              <input class="form-input" name="email" type="email" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Telefonnummer</label>
+              <input class="form-input" name="phone" type="tel">
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Besondere Wünsche (optional)</label>
+              <textarea class="form-textarea" name="message" placeholder="Frühes Check-in, Allergie, Haustier, besonderer Anlass…"></textarea>
+            </div>
+          </div>
+
+          <h3 style="font-family:var(--serif);font-size:22px;font-weight:300;margin-bottom:20px">Zahlungsweise</h3>
+          <div class="payment-options">
+            <label class="payment-option selected" id="pay-inquiry">
+              <input type="radio" name="payment" value="inquiry" checked>
+              <div>
+                <div class="payment-option-title">Anfrage senden (kostenlos)</div>
+                <div class="payment-option-desc">Wir prüfen die Verfügbarkeit und senden Ihnen ein verbindliches Angebot.</div>
+              </div>
+            </label>
+            <label class="payment-option payment-option-disabled" id="pay-stripe" title="Bald verfügbar">
+              <input type="radio" name="payment" value="stripe" disabled>
+              <div>
+                <div class="payment-option-title">Direkt online bezahlen <span style="font-family:var(--sans);font-size:9px;letter-spacing:2px;color:var(--warm);margin-left:8px">BALD VERFÜGBAR</span></div>
+                <div class="payment-option-desc">Sicher bezahlen mit Kreditkarte, PayPal oder SEPA-Lastschrift — Direkt-Buchungsstrecke kommt in Kürze.</div>
+              </div>
+            </label>
+            <label class="payment-option" id="pay-airbnb">
+              <input type="radio" name="payment" value="airbnb">
+              <div>
+                <div class="payment-option-title">Auf Airbnb buchen</div>
+                <div class="payment-option-desc">Buchen und bezahlen über die Airbnb-Plattform.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="stripe-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            SSL-verschlüsselt · Ihre Daten sind sicher
+          </div>
+
+          <div class="form-nav" style="margin-top:32px">
+            <button class="btn-back" id="back-3" type="button">← Zurück</button>
+            <button class="btn-next" type="submit" id="submit-btn">Anfrage senden</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT: SUMMARY BOX -->
+    <div>
+      <div class="summary-box">
+        <p class="summary-title">Ihre Auswahl</p>
+        <div id="summary-content">
+          <div class="summary-empty">Kein Apartment gewählt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/de.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+// LUDWIG-Kontakt — zentral konfigurierbar (für mailto-Fallback)
+const LUDWIG_INQUIRY_EMAIL = 'hello@ludwig-munich.de';
+
+let selectedApt = null;
+let checkinDate = null, checkoutDate = null;
+let currentStep = 1;
+
+// Pre-select from URL param
+const urlParams = new URLSearchParams(window.location.search);
+const urlId = urlParams.get('id');
+if (urlId) { selectedApt = APARTMENTS.find(a => a.id === urlId) || null; }
+
+// Pre-fill from URL params or sessionStorage (set by Hero-Search auf Homepage)
+let prefill = {
+  district: urlParams.get('district') || '',
+  checkin:  urlParams.get('checkin')  || '',
+  checkout: urlParams.get('checkout') || '',
+  guests:   urlParams.get('guests')   || ''
+};
+try {
+  const stored = JSON.parse(sessionStorage.getItem('ludwig_search') || 'null');
+  if (stored && (Date.now() - stored.ts) < 30 * 60 * 1000) {
+    // Use sessionStorage values only if no URL param overrides
+    prefill = {
+      district: prefill.district || stored.district || '',
+      checkin:  prefill.checkin  || stored.checkin  || '',
+      checkout: prefill.checkout || stored.checkout || '',
+      guests:   prefill.guests   || stored.guests   || ''
+    };
+  }
+} catch(e){}
+
+// If no apt picked yet but district given, auto-select first apartment in that district
+if (!selectedApt && prefill.district) {
+  selectedApt = APARTMENTS.find(a => a.district === prefill.district) || null;
+}
+
+// Render apartment picker
+document.getElementById('apt-picker').innerHTML = APARTMENTS.map(a => `
+  <div class="apt-pick-card${selectedApt?.id === a.id ? ' selected' : ''}" data-id="${a.id}">
+    <img class="apt-pick-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+    <div>
+      <p class="apt-pick-district">${a.district}</p>
+      <p class="apt-pick-name">${a.name}</p>
+      <p class="apt-pick-price">${a.pricePerNight} €<small style="font-family:var(--sans);font-size:11px;color:var(--mid)"> / Nacht</small></p>
+    </div>
+  </div>`).join('');
+
+document.querySelectorAll('.apt-pick-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.apt-pick-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedApt = APARTMENTS.find(a => a.id === card.dataset.id);
+    updateSummary();
+  });
+});
+
+// Flatpickr
+const fpIn = flatpickr('#book-checkin', {
+  locale: 'de', dateFormat: 'd. M Y', minDate: 'today',
+  onChange: ([d]) => { checkinDate = d; fpOut.set('minDate', d); updateSummary(); }
+});
+const fpOut = flatpickr('#book-checkout', {
+  locale: 'de', dateFormat: 'd. M Y', minDate: 'today',
+  onChange: ([d]) => { checkoutDate = d; updateSummary(); }
+});
+
+// Apply prefill from Hero-Search → Flatpickr + Gäste-Select
+if (prefill.checkin)  { try { fpIn.setDate(prefill.checkin, true);  } catch(e){} }
+if (prefill.checkout) { try { fpOut.setDate(prefill.checkout, true); } catch(e){} }
+if (prefill.guests) {
+  const guestsEl = document.getElementById('book-guests');
+  if (guestsEl) guestsEl.value = prefill.guests;
+}
+if (selectedApt) updateSummary();
+
+// Payment option selection
+document.querySelectorAll('.payment-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    const val = opt.querySelector('input').value;
+    const btn = document.getElementById('submit-btn');
+    if (val === 'stripe') btn.textContent = 'Zur Zahlung →';
+    else if (val === 'airbnb') btn.textContent = 'Zu Airbnb →';
+    else btn.textContent = 'Anfrage senden';
+  });
+});
+
+// Step navigation
+function goToStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.form-panel').forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+  document.querySelectorAll('.step').forEach((s, i) => {
+    s.classList.toggle('active', i + 1 === n);
+    s.classList.toggle('done', i + 1 < n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('next-1')?.addEventListener('click', () => {
+  if (!selectedApt) { alert('Bitte wählen Sie ein Apartment aus.'); return; }
+  goToStep(2);
+});
+document.getElementById('next-2')?.addEventListener('click', () => {
+  if (!checkinDate || !checkoutDate) { alert('Bitte wählen Sie Ihre Reisedaten.'); return; }
+  document.getElementById('form-apt').value = selectedApt?.name || '';
+  document.getElementById('form-checkin-hidden').value = document.getElementById('book-checkin').value;
+  document.getElementById('form-checkout-hidden').value = document.getElementById('book-checkout').value;
+  document.getElementById('form-guests-hidden').value = document.getElementById('book-guests').value;
+  goToStep(3);
+});
+document.getElementById('back-2')?.addEventListener('click', () => goToStep(1));
+document.getElementById('back-3')?.addEventListener('click', () => goToStep(2));
+
+// Form submit — graceful: real Formspree (when ID set), Airbnb-Redirect, oder mailto-Fallback
+document.getElementById('main-booking-form')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const payVal = this.querySelector('input[name=payment]:checked')?.value;
+
+  // Stripe is intentionally disabled — radio button is disabled, but defensive guard:
+  if (payVal === 'stripe') {
+    alert('Direktbuchung über Stripe ist bald verfügbar. Bitte wählen Sie zunächst „Anfrage senden" oder Airbnb.');
+    return;
+  }
+
+  // Airbnb → öffnet District-Suche im neuen Tab + zeigt Bestätigung
+  if (payVal === 'airbnb' && selectedApt?.airbnbUrl) {
+    window.open(selectedApt.airbnbUrl, '_blank');
+    showSuccess('Sie wurden zu Airbnb weitergeleitet. Dort können Sie Ihre Buchung abschließen.');
+    return;
+  }
+
+  // Anfrage (Default) — Formspree wenn echte ID konfiguriert, sonst mailto-Fallback
+  const action = this.getAttribute('action') || '';
+  const usingFormspree = /formspree\.io\/f\/(?!your-form-id)[a-zA-Z0-9]+/.test(action);
+
+  if (usingFormspree) {
+    // Echte Formspree-ID konfiguriert → submit per fetch (kein Page-Reload), Erfolg/Fehler abfangen
+    const formData = new FormData(this);
+    fetch(action, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } })
+      .then(r => {
+        if (r.ok) {
+          showSuccess('Vielen Dank! Wir melden uns innerhalb von 24 Stunden mit einem persönlichen Angebot.');
+        } else {
+          fallbackToMailto();
+        }
+      })
+      .catch(() => fallbackToMailto());
+  } else {
+    // Kein Formspree → direkt mailto-Fallback
+    fallbackToMailto();
+  }
+});
+
+function fallbackToMailto() {
+  const data = new FormData(document.getElementById('main-booking-form'));
+  const subject = `Ludwig-Anfrage · ${selectedApt?.name || 'Apartment'} · ${data.get('checkin') || ''} – ${data.get('checkout') || ''}`;
+  const lines = [
+    `Apartment: ${data.get('apartment') || '—'}`,
+    `Anreise:   ${data.get('checkin')   || '—'}`,
+    `Abreise:   ${data.get('checkout')  || '—'}`,
+    `Gäste:     ${data.get('guests')    || '—'}`,
+    '',
+    `Name:    ${data.get('firstName') || ''} ${data.get('lastName') || ''}`,
+    `E-Mail:  ${data.get('email')     || '—'}`,
+    `Telefon: ${data.get('phone')     || '—'}`,
+    '',
+    'Wünsche / Anmerkungen:',
+    data.get('message') || '(keine)',
+  ];
+  const mailto = `mailto:${LUDWIG_INQUIRY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  window.location.href = mailto;
+  showSuccess('Ihr E-Mail-Programm öffnet sich gleich. Schicken Sie die Anfrage einfach ab — wir melden uns innerhalb von 24 Stunden.');
+}
+
+function showSuccess(message) {
+  document.getElementById('booking-layout').style.display = 'none';
+  document.querySelector('.steps').style.display = 'none';
+  document.querySelector('h1').style.display = 'none';
+  document.querySelector('.section-label').style.display = 'none';
+  const screen = document.getElementById('success-screen');
+  screen.classList.add('active');
+  // Inject custom message if there's a placeholder
+  const msgEl = screen.querySelector('.success-message') || screen.querySelector('p');
+  if (msgEl && message) msgEl.textContent = message;
+  // Clear sessionStorage so it doesn't pre-fill on next visit
+  try { sessionStorage.removeItem('ludwig_search'); } catch(e){}
+}
+
+// Summary update
+function updateSummary() {
+  const box = document.getElementById('summary-content');
+  if (!selectedApt) { box.innerHTML = '<div class="summary-empty">Kein Apartment gewählt</div>'; return; }
+  let nights = 0, subtotal = 0, fee = 0, total = 0;
+  if (checkinDate && checkoutDate) {
+    nights   = Math.round((checkoutDate - checkinDate) / 86400000);
+    subtotal = nights * selectedApt.pricePerNight;
+    fee      = Math.round(subtotal * 0.12);
+    total    = subtotal + fee;
+  }
+  box.innerHTML = `
+    <img class="summary-apt-img" src="${selectedApt.images[0]}" alt="${selectedApt.name}">
+    <p class="summary-apt-name">${selectedApt.name}</p>
+    <p class="summary-apt-district">${selectedApt.district}</p>
+    <div class="summary-rule"></div>
+    <div class="summary-row"><span class="summary-row-label">Preis / Nacht</span><span class="summary-row-val">${selectedApt.pricePerNight} €</span></div>
+    ${nights ? `
+    <div class="summary-row"><span class="summary-row-label">Nächte</span><span class="summary-row-val">${nights}</span></div>
+    <div class="summary-row"><span class="summary-row-label">Unterkunft</span><span class="summary-row-val">${subtotal} €</span></div>
+    <div class="summary-row"><span class="summary-row-label">Servicegebühr</span><span class="summary-row-val">${fee} €</span></div>
+    <div class="summary-rule"></div>
+    <div class="summary-total"><span class="summary-total-label">Gesamt</span><span class="summary-total-val">${total} €</span></div>
+    ` : '<p style="font-family:var(--sans);font-size:11px;color:rgba(250,248,244,.4);margin-top:8px">Wählen Sie Daten für eine Preisübersicht.</p>'}
+  `;
+}
+
+updateSummary();
+if (selectedApt) goToStep(1);
+</script>
+</body>
+</html>

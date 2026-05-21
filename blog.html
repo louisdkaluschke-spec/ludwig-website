@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+/* ─── BLOG PAGE ─── */
+.blog-hero { position: relative; height: 62vh; min-height: 500px; display: flex; align-items: flex-end; overflow: hidden; }
+.blog-hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 6s ease; }
+.blog-hero:hover .blog-hero-bg { transform: scale(1.03); }
+.blog-hero-overlay { position: absolute; inset: 0; background: linear-gradient(165deg, rgba(10,8,6,.48) 0%, rgba(10,8,6,.12) 50%, rgba(10,8,6,.78) 100%); }
+.blog-hero-content { position: relative; z-index: 2; padding: 0 48px 72px; max-width: 1248px; width: 100%; margin: 0 auto; color: var(--ivory); }
+
+.blog-listing { background: var(--ivory); padding: 88px 48px 128px; }
+.blog-inner { max-width: 1200px; margin: 0 auto; }
+
+/* Featured article */
+.blog-featured { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 88px; }
+.blog-feat-img { overflow: hidden; height: 540px; position: relative; }
+.blog-feat-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(.22,.61,.36,1); }
+.blog-feat-img:hover img { transform: scale(1.04); }
+.blog-feat-body { background: var(--charcoal); padding: 64px 56px; display: flex; flex-direction: column; justify-content: center; }
+.blog-feat-tag { font-family: var(--sans); font-size: 8.5px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 18px; display: block; }
+.blog-feat-title { font-family: var(--serif); font-size: clamp(28px,3vw,44px); font-weight: 300; color: var(--ivory); line-height: 1.12; margin-bottom: 22px; }
+.blog-feat-title em { font-style: italic; }
+.blog-feat-excerpt { font-family: var(--sans); font-size: 13px; font-weight: 300; line-height: 1.95; color: rgba(250,248,244,.48); margin-bottom: 36px; }
+.blog-feat-meta { display: flex; align-items: center; gap: 20px; font-family: var(--sans); font-size: 10.5px; letter-spacing: 1px; color: rgba(250,248,244,.32); }
+
+/* Article grid */
+.blog-section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; }
+.blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-bottom: 88px; }
+.blog-card { background: var(--ivory); text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: box-shadow .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1); }
+.blog-card:hover { box-shadow: 0 20px 56px rgba(0,0,0,.1); transform: translateY(-4px); }
+.blog-card-img { overflow: hidden; height: 230px; }
+.blog-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(.22,.61,.36,1); }
+.blog-card:hover .blog-card-img img { transform: scale(1.06); }
+.blog-card-body { padding: 28px 28px 32px; flex: 1; display: flex; flex-direction: column; }
+.blog-card-tag { font-family: var(--sans); font-size: 8.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--warm); margin-bottom: 12px; display: block; }
+.blog-card-title { font-family: var(--serif); font-size: 21px; font-weight: 300; line-height: 1.28; margin-bottom: 12px; }
+.blog-card-excerpt { font-family: var(--sans); font-size: 12.5px; font-weight: 300; line-height: 1.85; color: var(--mid); margin-bottom: 20px; flex: 1; }
+.blog-card-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--light); padding-top: 18px; margin-top: auto; }
+.blog-card-date { font-family: var(--sans); font-size: 10px; letter-spacing: 1px; color: var(--mid); }
+.blog-card-read { font-family: var(--sans); font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--charcoal); transition: color .3s, letter-spacing .3s; }
+.blog-card:hover .blog-card-read { color: var(--warm); letter-spacing: 2.5px; }
+
+/* Category filter */
+.blog-cats { display: flex; gap: 0; border-bottom: 1px solid var(--light); margin-bottom: 52px; }
+.blog-cat { font-family: var(--sans); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--mid); background: none; border: none; padding: 18px 26px; cursor: pointer; border-bottom: 2px solid transparent; position: relative; top: 1px; transition: all .25s; }
+.blog-cat:hover { color: var(--charcoal); }
+.blog-cat.active { color: var(--charcoal); border-bottom-color: var(--warm); }
+
+/* Editorial quote strip */
+.blog-quote-strip { background: var(--charcoal); padding: 60px 48px; margin: 0 0 88px; }
+.blog-quote-inner { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 2px 1fr; gap: 44px; align-items: center; }
+.blog-quote-rule { background: var(--warm); height: 100%; min-height: 80px; }
+.blog-quote-text { font-family: var(--serif); font-size: clamp(21px, 2.5vw, 32px); font-weight: 300; font-style: italic; color: var(--ivory); line-height: 1.52; }
+.blog-quote-attr { font-family: var(--sans); font-size: 8.5px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(250,248,244,.28); margin-top: 18px; }
+
+/* Stats bar */
+.blog-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--light); border-bottom: 1px solid var(--light); margin-bottom: 88px; }
+.blog-stat { padding: 32px 0; text-align: center; border-right: 1px solid var(--light); }
+.blog-stat:last-child { border-right: none; }
+.blog-stat-val { font-family: var(--serif); font-size: 40px; font-weight: 300; color: var(--charcoal); line-height: 1; }
+.blog-stat-label { font-family: var(--sans); font-size: 8.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--mid); margin-top: 8px; }
+
+/* Insider tips section */
+.blog-tips { background: var(--charcoal); padding: 96px 48px 108px; }
+.blog-tips-inner { max-width: 1200px; margin: 0 auto; }
+.blog-tips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 52px; }
+.blog-tip-card { background: rgba(255,255,255,.025); padding: 40px 36px; border-top: 2px solid rgba(201,185,150,.12); transition: border-top-color .35s, background .35s; }
+.blog-tip-card:hover { border-top-color: var(--warm); background: rgba(255,255,255,.05); }
+.blog-tip-num { font-family: var(--serif); font-size: 44px; font-weight: 300; color: rgba(201,185,150,.16); line-height: 1; margin-bottom: 16px; }
+.blog-tip-title { font-family: var(--serif); font-size: 19px; font-weight: 300; color: var(--ivory); margin-bottom: 12px; }
+.blog-tip-body { font-family: var(--sans); font-size: 12.5px; line-height: 1.85; color: rgba(250,248,244,.4); }
+
+@media(max-width:900px){
+  .blog-quote-strip { padding: 44px 24px; margin-bottom: 60px; }
+  .blog-stats { grid-template-columns: repeat(2, 1fr); }
+  .blog-stat:nth-child(2) { border-right: none; }
+  .blog-stat:nth-child(3) { border-top: 1px solid var(--light); }
+  .blog-stat:nth-child(4) { border-top: 1px solid var(--light); border-right: none; }
+  .blog-tips { padding: 60px 24px; }
+  .blog-tips-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:900px){
+  .blog-featured { grid-template-columns: 1fr; }
+  .blog-feat-img { height: 320px; }
+  .blog-feat-body { padding: 44px 36px; }
+  .blog-grid { grid-template-columns: 1fr 1fr; }
+  .blog-listing { padding: 60px 24px 80px; }
+  .blog-hero-content { padding: 0 24px 48px; }
+  .blog-nl-grid { grid-template-columns: 1fr !important; gap: 48px !important; padding: 60px 24px !important; }
+}
+@media(max-width:600px){
+  .blog-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="blog.html" style="color:var(--warm)">Blog</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="blog.html" class="active">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="blog-hero" style="padding-top:68px">
+  <div class="blog-hero-bg" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/20847ce2dcaa6cf67f60bf605b822ce7a355b416-6720x3360.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center')"></div>
+  <div class="blog-hero-overlay"></div>
+  <div class="blog-hero-content">
+    <p class="page-hero-label">München entdecken</p>
+    <h1 class="page-hero-title">Ludwig<br><em>Journal</em></h1>
+  </div>
+</div>
+
+<!-- BLOG CONTENT -->
+<div class="blog-listing">
+  <div class="blog-inner">
+
+    <!-- Featured article -->
+    <div class="blog-featured reveal">
+      <div class="blog-feat-img">
+        <img src="https://images.unsplash.com/photo-1564399579883-451a5d44ec08?w=1200&q=85" alt="Englischer Garten">
+      </div>
+      <div class="blog-feat-body">
+        <span class="blog-feat-tag">Stadtleben · Empfehlung</span>
+        <h2 class="blog-feat-title">Der Englische Garten —<br><em>Münchens grüne Seele</em></h2>
+        <p class="blog-feat-excerpt">Größer als der Central Park, wilder als jeder Stadtpark sonst. Wer München wirklich kennenlernen möchte, muss den Englischen Garten erleben — im Sommer bei einem Bier im Biergarten, im Herbst beim Wellenreiten am Eisbach, im Winter beim stillen Spaziergang durch nebelverhangene Alleen.</p>
+        <div class="blog-feat-meta">
+          <span>12. März 2025</span>
+          <span>·</span>
+          <span>8 Min. Lesezeit</span>
+          <span>·</span>
+          <a href="#" style="color:var(--warm);text-decoration:none;letter-spacing:1px">Weiterlesen →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="blog-stats reveal">
+      <div class="blog-stat"><div class="blog-stat-val">7</div><div class="blog-stat-label">Stadtteile</div></div>
+      <div class="blog-stat"><div class="blog-stat-val">300+</div><div class="blog-stat-label">Gästebewertungen</div></div>
+      <div class="blog-stat"><div class="blog-stat-val">4.95</div><div class="blog-stat-label">Ø Bewertung</div></div>
+      <div class="blog-stat"><div class="blog-stat-val">6</div><div class="blog-stat-label">Jahre in München</div></div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="blog-cats">
+      <button class="blog-cat active" data-cat="all">Alle</button>
+      <button class="blog-cat" data-cat="restaurants">Restaurants</button>
+      <button class="blog-cat" data-cat="kultur">Kultur</button>
+      <button class="blog-cat" data-cat="viertel">Viertel</button>
+      <button class="blog-cat" data-cat="tipps">Insider-Tipps</button>
+    </div>
+
+    <!-- Article grid -->
+    <div class="blog-grid" id="blog-grid">
+
+      <!-- Restaurants -->
+      <a href="#" class="blog-card reveal" data-cat="restaurants">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" alt="Restaurant München" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Restaurants</span>
+          <h3 class="blog-card-title">Unsere 8 Lieblingsrestaurants in der Altstadt</h3>
+          <p class="blog-card-excerpt">Von der klassischen Wirtschaft bis zum neuen Fine-Dining — diese Adressen kennen nur die Münchner, die wirklich wissen, wo es gut schmeckt.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">28. Feb. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Viertel -->
+      <a href="#" class="blog-card reveal" data-cat="viertel">
+        <div class="blog-card-img">
+          <img src="https://www.in-muenchen.de/cdn-cgi/imagedelivery/SDGbYXQ9uWAcbbiCc0hd-g/aefa1775-06c2-4809-6db1-242993a9b200/w=1200,fit=cover" alt="Schwabing" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Viertel</span>
+          <h3 class="blog-card-title">Schwabing: Das Herz der Künstler und Cafés</h3>
+          <p class="blog-card-excerpt">Warum Schwabing mehr ist als ein Postleitzahlenviertel — und warum so viele Münchner nirgendwo anders wohnen wollen würden.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">15. Feb. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Tipps -->
+      <a href="#" class="blog-card reveal" data-cat="tipps">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80" alt="München Geheimtipps" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Insider-Tipps</span>
+          <h3 class="blog-card-title">10 Orte in München, die kein Reiseführer kennt</h3>
+          <p class="blog-card-excerpt">Versteckte Biergärten, geheime Aussichtspunkte, vergessene Stadtteile — diese Orte teilen wir nur mit unseren Gästen.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">3. Feb. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Kultur -->
+      <a href="#" class="blog-card reveal" data-cat="kultur">
+        <div class="blog-card-img">
+          <img src="https://www.muenchen.travel/var/ger_muc/storage/images/_aliases/stage_large/8/4/5/8/68548-1-ger-DE/akademie-der-bildenden-kuenste-herbst-foto-sven-kolb-3000.jpg" alt="Maxvorstadt Museen" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Kultur</span>
+          <h3 class="blog-card-title">Die Maxvorstadt — Münchens Museumsviertel</h3>
+          <p class="blog-card-excerpt">Drei Weltklassemuseen, eine Kunstakademie und unzählige Galerien auf wenigen Hundert Metern. So erlebt man die Maxvorstadt richtig.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">22. Jan. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Restaurants 2 -->
+      <a href="#" class="blog-card reveal" data-cat="restaurants">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" alt="Viktualienmarkt" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Restaurants</span>
+          <h3 class="blog-card-title">Frühstücken wie ein Münchner am Viktualienmarkt</h3>
+          <p class="blog-card-excerpt">Der Viktualienmarkt am frühen Morgen, wenn noch die Händler unter sich sind — das beste Frühstück der Stadt kostet kaum mehr als 10 Euro.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">10. Jan. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Viertel 2 -->
+      <a href="#" class="blog-card reveal" data-cat="viertel">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=800&q=80" alt="Haidhausen" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Viertel</span>
+          <h3 class="blog-card-title">Haidhausen: Das neue Kreativviertel Münchens</h3>
+          <p class="blog-card-excerpt">Früher Arbeiterviertel, heute Heimat von Künstlern, Gastronomen und jungen Familien. Haidhausen ist Münchens lebendigstes Viertel — und das nicht ohne Grund.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">5. Jan. 2025</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Tipps 2 — hidden, shown on "load more" -->
+      <a href="#" class="blog-card reveal" data-cat="tipps" style="display:none" data-extra="true">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?w=800&q=80" alt="Eisbach" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Insider-Tipps</span>
+          <h3 class="blog-card-title">Surfen im Englischen Garten — der Eisbach Explained</h3>
+          <p class="blog-card-excerpt">Eine Stadtführung, die niemand kennt: Die stehende Welle am Eisbach ist Münchens kuriosestes Spektakel — kostenlos, das ganze Jahr, mitten im Park.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">18. Dez. 2024</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Kultur 2 — hidden -->
+      <a href="#" class="blog-card reveal" data-cat="kultur" style="display:none" data-extra="true">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1569232083553-ac51d59dfb3c?w=800&q=80" alt="Oktoberfest" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Kultur</span>
+          <h3 class="blog-card-title">Oktoberfest ohne Touristenfallen — so geht es richtig</h3>
+          <p class="blog-card-excerpt">Welches Zelt, welcher Tag, welche Uhrzeit — und wo schlafen die Einheimischen? Unser Insiderguide zum wichtigsten Volksfest der Welt.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">5. Dez. 2024</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Viertel 3 — hidden -->
+      <a href="#" class="blog-card reveal" data-cat="viertel" style="display:none" data-extra="true">
+        <div class="blog-card-img">
+          <img src="https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=800&q=80" alt="Türkenviertel" loading="lazy">
+        </div>
+        <div class="blog-card-body">
+          <span class="blog-card-tag">Viertel</span>
+          <h3 class="blog-card-title">Türkenviertel: Bohème zwischen Akademie und Amalienstraße</h3>
+          <p class="blog-card-excerpt">Das Quartier rund um die Türkenstraße ist Münchens heimliche Hauptstadt der Intellektuellen — mit den besten Buchläden, Galerien und Cafés der Stadt.</p>
+          <div class="blog-card-footer">
+            <span class="blog-card-date">20. Nov. 2024</span>
+            <span class="blog-card-read">Lesen →</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Load more -->
+    <div style="text-align:center;padding-top:16px">
+      <button class="btn-dark" id="load-more-btn" onclick="loadMoreArticles()">Weitere Artikel laden</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDITORIAL QUOTE -->
+<div class="blog-quote-strip reveal">
+  <div class="blog-quote-inner">
+    <div class="blog-quote-rule"></div>
+    <div>
+      <p class="blog-quote-text">München ist keine Stadt, die man an einem Wochenende versteht. Sie ist eine Stadt, die man irgendwann — mitten in einem gewöhnlichen Dienstag — plötzlich liebt.</p>
+      <p class="blog-quote-attr">Ludwig Journal · Redaktion</p>
+    </div>
+  </div>
+</div>
+
+<!-- MÜNCHEN INSIDER TIPPS -->
+<div class="blog-tips">
+  <div class="blog-tips-inner">
+    <div class="reveal">
+      <span class="section-label" style="color:var(--warm)">Exklusiv für Gäste</span>
+      <h2 class="section-title" style="color:var(--ivory)">München-Insider<br><em>auf einen Blick</em></h2>
+    </div>
+    <div class="blog-tips-grid">
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">01</div>
+        <div class="blog-tip-title">Der Eisbach um 7 Uhr morgens</div>
+        <p class="blog-tip-body">Bevor die ersten Touristen kommen, gehört der Eisbach den Münchnern. Die stehende Welle, der Nebel über dem Wasser, die Stille — das ist das echte München.</p>
+      </div>
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">02</div>
+        <div class="blog-tip-title">Wirtshaus statt Restaurant</div>
+        <p class="blog-tip-body">Die besten Küchen Münchens haben keine Michelin-Sterne. Das Augustiner am Platzl, das Zum Dürnbräu, das Haxnbauer — traditionell, laut, ehrlich.</p>
+      </div>
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">03</div>
+        <div class="blog-tip-title">Fahrrad statt Taxi</div>
+        <p class="blog-tip-body">München ist eine Fahrradstadt. Vom Lehel zum Englischen Garten in 8 Minuten, von der Maxvorstadt zum Viktualienmarkt in 12. Wir leihen Räder auf Wunsch.</p>
+      </div>
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">04</div>
+        <div class="blog-tip-title">Abendstimmung am Auer Mühlbach</div>
+        <p class="blog-tip-body">Kaum jemand kennt diesen kleinen Bach, der durch Haidhausen fließt. Im Sommer setzen sich die Münchner dort hin, trinken Bier aus der Flasche und reden stundenlang.</p>
+      </div>
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">05</div>
+        <div class="blog-tip-title">Flohmarkt am Ostpark</div>
+        <p class="blog-tip-body">Jeden Samstag, früh morgens. Nicht der Riemer Flohmarkt, nicht die Alte Messe — der Ostpark ist das Original, mit echten Fundstücken und noch echteren Münchnern.</p>
+      </div>
+      <div class="blog-tip-card reveal">
+        <div class="blog-tip-num">06</div>
+        <div class="blog-tip-title">Sonnenuntergang vom Monopteros</div>
+        <p class="blog-tip-body">Der kleine griechische Tempel im Englischen Garten, mit Blick über die Stadt. Bei klarem Wetter sieht man die Alpen. Kein Eintritt, keine Reservierung — einfach hingehen.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER SECTION -->
+<div style="background:var(--ivory);padding:80px 48px;border-top:1px solid rgba(26,23,20,.07)">
+  <div class="blog-nl-grid" style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center">
+    <!-- Left: Newsletter -->
+    <div class="reveal">
+      <span class="section-label" style="color:var(--warm)">Ludwig Journal</span>
+      <h2 class="section-title" style="margin-bottom:14px">München im<br><em>Posteingang</em></h2>
+      <p style="font-family:var(--sans);font-size:13px;color:var(--mid);line-height:1.9;margin-bottom:36px">Insider-Tipps, Apartmentneuigkeiten und München-Geschichten — exklusiv für Ludwig-Leser. Kein Spam, jederzeit abmeldbar.</p>
+      <form id="blog-nl-form" style="display:flex;gap:0;max-width:440px;margin-bottom:20px">
+        <input type="email" placeholder="Ihre E-Mail-Adresse" required style="flex:1;font-family:var(--sans);font-size:13px;padding:15px 18px;border:1px solid rgba(26,23,20,.15);border-right:none;background:var(--ivory);color:var(--charcoal);outline:none">
+        <button type="submit" id="blog-nl-btn" style="font-family:var(--sans);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:15px 22px;background:var(--warm);color:var(--charcoal);border:none;cursor:pointer;transition:background .3s;white-space:nowrap">Abonnieren</button>
+      </form>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:11px;color:var(--mid)"><span style="width:5px;height:1px;background:var(--warm);flex-shrink:0;display:inline-block"></span>Alle 2–3 Wochen, nie häufiger</div>
+        <div style="display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:11px;color:var(--mid)"><span style="width:5px;height:1px;background:var(--warm);flex-shrink:0;display:inline-block"></span>Exklusive Inhalte für Abonnenten</div>
+        <div style="display:flex;align-items:center;gap:10px;font-family:var(--sans);font-size:11px;color:var(--mid)"><span style="width:5px;height:1px;background:var(--warm);flex-shrink:0;display:inline-block"></span>Jederzeit abmeldbar</div>
+      </div>
+    </div>
+    <!-- Right: Recent posts -->
+    <div class="reveal">
+      <p style="font-family:var(--sans);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:rgba(26,23,20,.4);margin-bottom:24px">Zuletzt erschienen</p>
+      <div style="display:flex;flex-direction:column;gap:0">
+        <a href="#" style="display:grid;grid-template-columns:72px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid rgba(26,23,20,.07);text-decoration:none;transition:opacity .2s" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">
+          <img src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=200&q=80" style="width:72px;height:54px;object-fit:cover" alt="">
+          <div>
+            <p style="font-family:var(--sans);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--warm);margin-bottom:5px">Viertel</p>
+            <p style="font-family:var(--serif);font-size:15px;font-weight:300;color:var(--charcoal);line-height:1.3;margin-bottom:4px">Schwabing bei Nacht: wo die Stadt nicht schläft</p>
+            <p style="font-family:var(--sans);font-size:10px;color:var(--mid)">12. Jan. 2025</p>
+          </div>
+        </a>
+        <a href="#" style="display:grid;grid-template-columns:72px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid rgba(26,23,20,.07);text-decoration:none;transition:opacity .2s" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=200&q=80" style="width:72px;height:54px;object-fit:cover" alt="">
+          <div>
+            <p style="font-family:var(--sans);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--warm);margin-bottom:5px">Dining</p>
+            <p style="font-family:var(--serif);font-size:15px;font-weight:300;color:var(--charcoal);line-height:1.3;margin-bottom:4px">Fine Dining in München: unsere 8 Lieblingsadressen</p>
+            <p style="font-family:var(--sans);font-size:10px;color:var(--mid)">3. Jan. 2025</p>
+          </div>
+        </a>
+        <a href="#" style="display:grid;grid-template-columns:72px 1fr;gap:16px;padding:18px 0;text-decoration:none;transition:opacity .2s" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">
+          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=200&q=80" style="width:72px;height:54px;object-fit:cover" alt="">
+          <div>
+            <p style="font-family:var(--sans);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--warm);margin-bottom:5px">Lifestyle</p>
+            <p style="font-family:var(--serif);font-size:15px;font-weight:300;color:var(--charcoal);line-height:1.3;margin-bottom:4px">Wie man München von einem Apartment aus erlebt</p>
+            <p style="font-family:var(--sans);font-size:10px;color:var(--mid)">20. Dez. 2024</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA BAND -->
+<div class="banner" style="height:480px">
+  <div class="banner-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=2000&q=85')"></div>
+  <div class="banner-overlay" style="background:linear-gradient(to top,rgba(8,6,4,.92) 0%,rgba(8,6,4,.45) 100%)"></div>
+  <div class="banner-content reveal">
+    <span class="banner-label">Jetzt buchen</span>
+    <h2 class="banner-title">Ihr nächster<br><em>Aufenthalt</em></h2>
+    <p class="banner-sub" style="margin-bottom:40px;max-width:480px">Sieben exklusive Apartments in den schönsten Vierteln Münchens — Ihr privates Zuhause in der Stadt, für jeden Anlass.</p>
+    <a href="apartments.html" class="btn-warm">Alle Apartments ansehen →</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+        <div class="footer-social">
+          <a href="#">Instagram</a>
+          <a href="#">Airbnb</a>
+          <a href="#">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+        <li><a href="apartment.html?id=tuerkenviertel">Türkenviertel</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">AGB</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH · München</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+// Category filter
+document.querySelectorAll('.blog-cat').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.blog-cat').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.blog-card').forEach(card => {
+      const show = cat === 'all' || card.dataset.cat === cat;
+      card.style.display = show ? 'flex' : 'none';
+    });
+  });
+});
+
+// Newsletter form
+document.getElementById('blog-nl-form')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('blog-nl-btn');
+  btn.textContent = 'Danke! ✓';
+  btn.style.background = '#4a7c59';
+  btn.style.color = '#fff';
+  setTimeout(() => { btn.textContent = 'Abonnieren'; btn.style.background = ''; btn.style.color = ''; }, 4000);
+});
+
+// Load more
+function loadMoreArticles() {
+  const btn = document.getElementById('load-more-btn');
+  btn.textContent = 'Lädt…';
+  setTimeout(() => {
+    document.querySelectorAll('.blog-card[data-extra="true"]').forEach(card => {
+      card.style.display = 'flex';
+      card.style.animation = 'fadeInUp .5s ease both';
+    });
+    btn.textContent = 'Alle Artikel geladen';
+    btn.disabled = true;
+    btn.style.opacity = '.4';
+    btn.style.cursor = 'default';
+  }, 600);
+}
+</script>
+</body>
+</html>

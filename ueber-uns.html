@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Über uns — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+
+/* ── Story ── */
+.story { background: var(--ivory); padding: 108px 48px; }
+.story-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+.story-img-wrap { position: relative; }
+.story-img { width: 100%; height: 600px; object-fit: cover; }
+.story-img-accent {
+  position: absolute; bottom: -36px; right: -36px;
+  width: 164px; height: 164px; background: var(--warm);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 3px; box-shadow: 0 8px 32px rgba(0,0,0,.14);
+}
+.story-img-accent-num { font-family: var(--serif); font-size: 56px; font-weight: 300; color: var(--charcoal); line-height: 1; }
+.story-img-accent-label { font-family: var(--sans); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--charcoal); opacity: .75; }
+
+/* ── Manifesto / Pull quote ── */
+.manifesto { background: var(--charcoal); padding: 108px 48px; text-align: center; }
+.manifesto-inner { max-width: 900px; margin: 0 auto; }
+.manifesto-quote {
+  font-family: var(--serif); font-size: clamp(30px, 4.5vw, 58px); font-weight: 300;
+  color: var(--ivory); line-height: 1.32; margin-bottom: 44px;
+  font-style: italic;
+}
+.manifesto-rule { width: 40px; height: 1px; background: var(--warm); margin: 0 auto 26px; }
+.manifesto-attr { font-family: var(--sans); font-size: 10px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--warm); }
+
+/* ── Numbers ── */
+.numbers { background: var(--warm); padding: 76px 48px; }
+.numbers-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); }
+.number-item { text-align: center; padding: 24px 20px; border-right: 1px solid rgba(26,23,20,.12); }
+.number-item:last-child { border-right: none; }
+.number-val { font-family: var(--serif); font-size: 60px; font-weight: 300; color: var(--charcoal); line-height: 1; }
+.number-label { font-family: var(--sans); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-top: 10px; opacity: .75; }
+
+/* ── Values ── */
+.values { background: var(--charcoal); padding: 108px 48px; }
+.values-inner { max-width: 1200px; margin: 0 auto; }
+.values-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 64px; }
+.value-card { padding: 52px 44px; background: rgba(255,255,255,.025); transition: background .35s; }
+.value-card:hover { background: rgba(255,255,255,.06); }
+.value-num { font-family: var(--serif); font-size: 64px; font-weight: 300; color: rgba(201,185,150,.18); line-height: 1; margin-bottom: 22px; }
+.value-title { font-family: var(--serif); font-size: 25px; font-weight: 300; color: var(--ivory); margin-bottom: 18px; }
+.value-body { font-family: var(--sans); font-size: 13px; font-weight: 300; line-height: 1.95; color: rgba(250,248,244,.46); }
+
+/* ── Team ── */
+.team { background: var(--ivory); padding: 108px 48px; }
+.team-inner { max-width: 1200px; margin: 0 auto; }
+.team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; margin-top: 64px; }
+.team-card { position: relative; overflow: hidden; }
+.team-img-wrap { overflow: hidden; }
+.team-img { width: 100%; height: 440px; object-fit: cover; object-position: top; filter: grayscale(25%); transition: filter .6s, transform .6s; display: block; }
+.team-card:hover .team-img { filter: grayscale(0); transform: scale(1.04); }
+.team-body { padding: 26px 28px 36px; background: var(--ivory); border-top: 2px solid transparent; transition: border-top-color .35s; }
+.team-card:hover .team-body { border-top-color: var(--warm); }
+.team-name { font-family: var(--serif); font-size: 25px; font-weight: 300; margin-bottom: 5px; }
+.team-role { font-family: var(--sans); font-size: 8.5px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 16px; }
+.team-bio { font-family: var(--sans); font-size: 13px; line-height: 1.85; color: var(--mid); }
+
+/* ── Press ── */
+.press { background: var(--light); padding: 108px 48px; }
+.press-inner { max-width: 1200px; margin: 0 auto; }
+.press-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 64px; }
+.press-card {
+  background: var(--ivory); padding: 36px 36px 34px;
+  display: flex; flex-direction: column; gap: 20px;
+  transition: box-shadow .4s, transform .4s;
+}
+.press-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,.08); transform: translateY(-2px); }
+.press-logo-wrap { height: 42px; display: flex; align-items: center; }
+.press-logo-wrap svg { max-height: 42px; }
+.press-quote {
+  font-family: var(--serif); font-size: 16px; font-weight: 300; font-style: italic;
+  line-height: 1.72; color: var(--charcoal); flex: 1;
+}
+.press-quote::before { content: '\201C'; font-size: 28px; color: var(--warm); line-height: 0; vertical-align: -10px; margin-right: 4px; }
+.press-quote::after  { content: '\201D'; font-size: 28px; color: var(--warm); line-height: 0; vertical-align: -10px; margin-left: 2px; }
+.press-meta { font-family: var(--sans); font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mid); border-top: 1px solid var(--light); padding-top: 16px; margin-top: auto; }
+
+/* ── CTA ── */
+.about-cta { background: var(--charcoal); padding: 108px 48px; text-align: center; }
+.about-cta-inner { max-width: 600px; margin: 0 auto; }
+
+@media(max-width:1024px){
+  .press-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:900px){
+  .story-grid { grid-template-columns: 1fr; gap: 48px; }
+  .story-img-accent { display: none; }
+  .values-grid { grid-template-columns: 1fr; }
+  .numbers-inner { grid-template-columns: repeat(2,1fr); }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .story { padding: 72px 24px; }
+  .values { padding: 72px 24px; }
+  .manifesto { padding: 72px 24px; }
+  .numbers { padding: 52px 24px; }
+  .team { padding: 72px 24px; }
+  .press { padding: 60px 24px; }
+  .about-cta { padding: 72px 24px; }
+}
+@media(max-width:600px){
+  .team-grid { grid-template-columns: 1fr; }
+  .press-grid { grid-template-columns: 1fr; }
+  .numbers-inner { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html">Apartments</a></li>
+    <li><a href="ueber-uns.html" class="active">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://www.deutschland.de/sites/default/files/styles/image_carousel_mobile/public/media/image/tdt_05072023_tourismus_muenchen_alpenpanorama.jpg?h=c2d49b56&itok=M8SE5BpR')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content" style="padding-top:68px">
+    <p class="page-hero-label">Unsere Geschichte</p>
+    <h1 class="page-hero-title">Über<br><em>Ludwig</em></h1>
+  </div>
+</div>
+
+<!-- STORY -->
+<div class="story">
+  <div class="story-grid">
+    <div class="story-img-wrap reveal">
+      <img class="story-img" src="https://www.artig-muenchen.de/wp-content/uploads/2015/03/Siegestor_II-Kai-Gettner-Bild-artig-1.jpg" alt="Ludwig Apartment" loading="lazy">
+      <div class="story-img-accent">
+        <span class="story-img-accent-num">6</span>
+        <span class="story-img-accent-label">Apartments</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <p class="section-label">Unsere Geschichte</p>
+      <h2 class="section-title">München.<br><em>Zu Hause fühlen.</em></h2>
+      <div class="section-rule"></div>
+      <p class="section-body" style="margin-bottom:24px">
+        Ludwig entstand aus einer einfachen Überzeugung: München verdient mehr als unpersönliche Hotelzimmer. Wer diese Stadt wirklich erleben möchte, braucht ein echtes Zuhause — in einem echten Viertel, mit echter Seele.
+      </p>
+      <p class="section-body" style="margin-bottom:24px">
+        Wir wählen jeden unserer Standorte mit Bedacht. Nicht nach Rendite, sondern nach Atmosphäre. Jedes Ludwig Apartment erzählt eine eigene Geschichte — vom lichtdurchfluteten Altbau in Lehel bis zum Penthouse-Panorama in Bogenhausen.
+      </p>
+      <p class="section-body" style="margin-bottom:40px">
+        Unser Anspruch: Hotel-Komfort, private Intimität, und ein Team, das wirklich für Sie da ist — vom ersten Kontakt bis zum Auschecken.
+      </p>
+      <a href="apartments.html" class="link-arrow">Apartments entdecken</a>
+    </div>
+  </div>
+</div>
+
+<!-- MANIFESTO PULL QUOTE -->
+<div class="manifesto">
+  <div class="manifesto-inner reveal">
+    <p class="manifesto-quote">
+      München ist kein Reiseziel.<br>Es ist eine Lebenseinstellung —<br>und wir geben Ihnen die Schlüssel dazu.
+    </p>
+    <div class="manifesto-rule"></div>
+    <p class="manifesto-attr">Louis K. · Gründer, Ludwig Hospitality</p>
+  </div>
+</div>
+
+<!-- NUMBERS -->
+<div class="numbers">
+  <div class="numbers-inner">
+    <div class="number-item reveal"><div class="number-val">6</div><div class="number-label">Apartments</div></div>
+    <div class="number-item reveal"><div class="number-val">4.95</div><div class="number-label">Ø Bewertung</div></div>
+    <div class="number-item reveal"><div class="number-val">300+</div><div class="number-label">Zufriedene Gäste</div></div>
+    <div class="number-item reveal"><div class="number-val">24/7</div><div class="number-label">Erreichbar</div></div>
+  </div>
+</div>
+
+<!-- VALUES -->
+<div class="values">
+  <div class="values-inner">
+    <p class="section-label" style="color:var(--warm)">Unsere Werte</p>
+    <h2 class="section-title" style="color:var(--ivory)">Was uns<br><em>ausmacht</em></h2>
+    <div class="values-grid">
+      <div class="value-card reveal">
+        <div class="value-num">01</div>
+        <h3 class="value-title">Qualität ohne Kompromisse</h3>
+        <p class="value-body">Jedes Apartment wird von uns persönlich kuratiert und ausgestattet. Wir setzen auf hochwertige Materialien, durchdachtes Design und Details, die den Unterschied machen.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-num">02</div>
+        <h3 class="value-title">Persönlichkeit & Nähe</h3>
+        <p class="value-body">Sie haben immer eine direkte Ansprechperson — keine Hotline, keine anonymen Systeme. Wir kennen unsere Gäste, und wir kümmern uns wirklich.</p>
+      </div>
+      <div class="value-card reveal">
+        <div class="value-num">03</div>
+        <h3 class="value-title">München im Blut</h3>
+        <p class="value-body">Wir sind Münchner. Unsere Empfehlungen kommen nicht aus einem Reiseführer, sondern aus echter Leidenschaft für diese Stadt — ihre Viertel, ihre Küche, ihre Energie.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM -->
+<div class="team">
+  <div class="team-inner">
+    <p class="section-label reveal">Das Team</p>
+    <h2 class="section-title reveal">Menschen hinter<br><em>Ludwig</em></h2>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-img-wrap">
+          <img class="team-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Louis K." loading="lazy">
+        </div>
+        <div class="team-body">
+          <h3 class="team-name">Louis K.</h3>
+          <p class="team-role">Gründer & Geschäftsführer</p>
+          <p class="team-bio">Leidenschaftlicher Münchner und Gastgeber aus Überzeugung. Louis gründete Ludwig mit dem Ziel, das Beste aus Hotel und privatem Wohnen zu vereinen.</p>
+        </div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-img-wrap">
+          <img class="team-img" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&q=80" alt="Sophie M." loading="lazy">
+        </div>
+        <div class="team-body">
+          <h3 class="team-name">Sophie M.</h3>
+          <p class="team-role">Head of Guest Experience</p>
+          <p class="team-bio">Sophie sorgt dafür, dass sich jeder Gast vom ersten Moment an willkommen fühlt. Ihre Empfehlungen für Restaurants, Geheimtipps und Events sind Gold wert.</p>
+        </div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-img-wrap">
+          <img class="team-img" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=600&q=80" alt="Marco B." loading="lazy">
+        </div>
+        <div class="team-body">
+          <h3 class="team-name">Marco B.</h3>
+          <p class="team-role">Property Management</p>
+          <p class="team-bio">Marco hält alle Apartments in makellosem Zustand. Er ist 24/7 erreichbar und löst jedes technische Problem — meist bevor der Gast es bemerkt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRESS -->
+<div class="press">
+  <div class="press-inner">
+    <p class="section-label reveal">Presse & Auszeichnungen</p>
+    <h2 class="section-title reveal">Ludwig in<br><em>den Medien</em></h2>
+    <div class="press-grid">
+
+      <!-- Süddeutsche Zeitung -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 160 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <rect width="40" height="40" fill="#003f8a"/>
+            <text x="6" y="30" font-family="Georgia,serif" font-size="24" font-weight="700" fill="white">SZ</text>
+            <text x="48" y="17" font-family="Georgia,serif" font-size="11" fill="#1a1714">Süddeutsche</text>
+            <text x="48" y="31" font-family="Georgia,serif" font-size="11" fill="#1a1714">Zeitung</text>
+          </svg>
+        </div>
+        <p class="press-quote">Ludwig setzt neue Maßstäbe im Münchner Apartmentmarkt — persönlich, hochwertig, mit echtem Stadtgefühl.</p>
+        <p class="press-meta">Süddeutsche Zeitung · Immobilien & Reise, 2024</p>
+      </div>
+
+      <!-- FOCUS -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 120 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <circle cx="20" cy="20" r="19" fill="#f7c300"/>
+            <text x="20" y="24" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9.5" font-weight="900" fill="#1a1714">FOCUS</text>
+            <text x="50" y="14" font-family="Arial Black,sans-serif" font-size="18" font-weight="900" fill="#1a1714">FOCUS</text>
+            <text x="50" y="30" font-family="Arial,sans-serif" font-size="9" fill="#8a8070" letter-spacing="2">ONLINE</text>
+          </svg>
+        </div>
+        <p class="press-quote">Fünf Sterne für München — die Ludwig Apartments sind das, was Reisende wirklich suchen: Raum, Stil, Service.</p>
+        <p class="press-meta">FOCUS Online · Top Reise, Frühjahr 2024</p>
+      </div>
+
+      <!-- Airbnb Magazine -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 150 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <!-- Bélo symbol, simplified -->
+            <path d="M18 6c0 0-8 8-8 14a8 8 0 0016 0C26 14 18 6 18 6z" fill="#ff5a5f"/>
+            <path d="M14 20c0-2.5 1.8-5 4-5s4 2.5 4 5-1.8 5-4 5-4-2.5-4-5z" fill="white"/>
+            <text x="34" y="17" font-family="'Circular',Arial,sans-serif" font-size="15" font-weight="600" fill="#484848">airbnb</text>
+            <text x="34" y="31" font-family="Arial,sans-serif" font-size="9" fill="#8a8070" letter-spacing="1.5">MAGAZINE</text>
+          </svg>
+        </div>
+        <p class="press-quote">Einer der schönsten Gastgeber Deutschlands — Ludwig beweist, wie Hosting auf Weltklasseniveau aussieht.</p>
+        <p class="press-meta">Airbnb Magazine · Best of Germany, 2023</p>
+      </div>
+
+      <!-- Condé Nast Traveller -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 200 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <text x="0" y="16" font-family="Georgia,serif" font-size="11" fill="#8a8070" letter-spacing="3">CONDÉ NAST</text>
+            <text x="0" y="34" font-family="Georgia,serif" font-size="15" font-weight="400" fill="#1a1714" letter-spacing="2">TRAVELLER</text>
+          </svg>
+        </div>
+        <p class="press-quote">Munich's best-kept secret — Ludwig delivers the intimacy of a private home with the polish of a five-star hotel.</p>
+        <p class="press-meta">Condé Nast Traveller · Hot List, 2024</p>
+      </div>
+
+      <!-- münchen.de -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 160 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <!-- Stylized M mark -->
+            <rect width="36" height="36" y="2" rx="4" fill="#0073bf"/>
+            <text x="4" y="28" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white">M</text>
+            <text x="44" y="18" font-family="Arial,sans-serif" font-size="13" font-weight="600" fill="#1a1714">münchen</text>
+            <text x="44" y="33" font-family="Arial,sans-serif" font-size="11" fill="#0073bf">.de</text>
+          </svg>
+        </div>
+        <p class="press-quote">Ludwig zeigt, wie modernes Gastgewerbe in München funktioniert — nachhaltig, persönlich, stilvoll.</p>
+        <p class="press-meta">münchen.de · Stadtempfehlungen, 2024</p>
+      </div>
+
+      <!-- Süddeutsche Reise -->
+      <div class="press-card reveal">
+        <div class="press-logo-wrap">
+          <svg viewBox="0 0 180 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:38px;width:auto">
+            <text x="0" y="18" font-family="Georgia,serif" font-size="13" fill="#8a8070" letter-spacing="1">THE</text>
+            <text x="0" y="36" font-family="Georgia,serif" font-size="18" font-weight="400" fill="#1a1714" letter-spacing="1">LOCAL GERMANY</text>
+          </svg>
+        </div>
+        <p class="press-quote">For travelers who want to truly live in Munich rather than just visit it, Ludwig is the obvious choice.</p>
+        <p class="press-meta">The Local Germany · Travel Guide, 2024</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="about-cta">
+  <div class="about-cta-inner reveal">
+    <p class="section-label" style="color:var(--warm);text-align:center">Überzeugt?</p>
+    <h2 style="font-family:var(--serif);font-size:clamp(36px,5vw,60px);font-weight:300;color:var(--ivory);text-align:center;margin-bottom:24px;line-height:1.1">Ihr nächster<br><em>München-Aufenthalt</em></h2>
+    <p style="font-family:var(--sans);font-size:13px;color:rgba(250,248,244,.5);text-align:center;margin-bottom:40px;line-height:1.8">Entdecken Sie unsere Apartments und finden Sie Ihre perfekte Unterkunft in München.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a href="apartments.html" class="btn-warm">Apartments entdecken</a>
+      <a href="buchung.html" class="btn-outline">Anfrage stellen</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+</body>
+</html>

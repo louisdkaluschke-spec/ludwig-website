@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUDWIG — Exklusive Apartments in München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+
+/* ── HERO ── */
+.hero{position:relative;height:100vh;min-height:780px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.hero-slides{position:absolute;top:0;left:0;right:0;bottom:0}
+.hero-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2s ease}
+.hero-slide.active{opacity:1}
+.hero-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(175deg,rgba(10,8,6,.55) 0%,rgba(10,8,6,.15) 45%,rgba(10,8,6,.7) 100%)}
+.hero-content{position:relative;z-index:2;text-align:center;color:var(--ivory);padding:0 24px;max-width:820px}
+.hero-eyebrow{font-family:var(--sans);font-size:9px;letter-spacing:6px;text-transform:uppercase;color:var(--warm);margin-bottom:26px;opacity:0;animation:fadeUp .9s .4s forwards}
+.hero-title{font-family:var(--serif);font-size:clamp(56px,9vw,108px);font-weight:300;line-height:.92;letter-spacing:2px;margin-bottom:10px;opacity:0;animation:fadeUp 1s .7s forwards}
+.hero-title em{font-style:italic;font-weight:300}
+.hero-sub{font-family:var(--sans);font-size:10px;letter-spacing:4.5px;text-transform:uppercase;color:rgba(250,248,244,.48);margin-bottom:52px;opacity:0;animation:fadeUp 1s .95s forwards}
+.hero-cta-wrap{display:flex;gap:14px;justify-content:center;opacity:0;animation:fadeUp 1s 1.2s forwards}
+.hero-scroll{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeIn 1s 2s forwards}
+.hero-scroll-label{font-family:var(--sans);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(250,248,244,.4)}
+.hero-scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,rgba(250,248,244,.4),transparent);animation:scrollPulse 2.2s ease-in-out infinite}
+.hero-dots{position:absolute;bottom:40px;right:48px;z-index:2;display:flex;gap:7px}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(250,248,244,.3);cursor:pointer;transition:all .3s}
+.hero-dot.active{background:var(--ivory);width:22px;border-radius:3px}
+
+/* Stats bar removed */
+
+/* ── FEATURED ── */
+.featured{background:var(--ivory);padding:112px 48px 128px}
+.featured-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:60px}
+.featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+
+/* ── WHY LUDWIG (editorial 2-col) ── */
+.why{background:var(--charcoal);padding:0;overflow:hidden}
+.why-editorial{max-width:1600px;margin:0 auto;display:grid;grid-template-columns:42fr 58fr;min-height:700px}
+.why-ed-img{position:relative;overflow:hidden}
+.why-ed-img img{width:100%;height:100%;object-fit:cover;transition:transform 2s cubic-bezier(.22,.61,.36,1);display:block}
+.why-ed-img:hover img{transform:scale(1.04)}
+.why-ed-img-overlay{position:absolute;inset:0;background:linear-gradient(105deg,rgba(10,8,6,.12) 0%,rgba(26,23,20,.35) 100%)}
+.why-ed-content{padding:88px 80px;display:flex;flex-direction:column;justify-content:center;background:var(--charcoal)}
+.why-ed-items{display:flex;flex-direction:column;gap:0;margin-top:48px}
+.why-ed-item{display:grid;grid-template-columns:32px 1fr;gap:22px;padding:26px 0;border-bottom:1px solid rgba(255,255,255,.055);align-items:start;animation:whyItemIn .7s cubic-bezier(.22,.61,.36,1) backwards}
+.why-ed-item:nth-child(1){animation-delay:.1s}
+.why-ed-item:nth-child(2){animation-delay:.22s}
+.why-ed-item:nth-child(3){animation-delay:.34s}
+.why-ed-item:nth-child(4){animation-delay:.46s}
+@keyframes whyItemIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.why-ed-top-border{border-top:1px solid rgba(255,255,255,.055)}
+.why-ed-num{font-family:var(--sans);font-size:8px;letter-spacing:3px;color:var(--warm);padding-top:5px;text-transform:uppercase}
+.why-ed-title{font-family:var(--serif);font-size:22px;font-weight:300;color:var(--ivory);margin-bottom:8px;letter-spacing:.2px}
+.why-ed-body{font-family:var(--sans);font-size:12.5px;font-weight:300;color:rgba(250,248,244,.42);line-height:1.88}
+
+/* ── COLLECTION TABS ── */
+.collection{background:var(--ivory);padding:112px 48px 128px}
+.coll-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:0}
+.coll-tabs{display:flex;gap:0;border-bottom:1px solid var(--light);margin-bottom:52px}
+.coll-tab{font-family:var(--sans);font-size:9.5px;letter-spacing:3px;text-transform:uppercase;padding:20px 28px;cursor:pointer;color:var(--mid);border:none;background:transparent;position:relative;transition:color .35s;border-bottom:2px solid transparent;top:1px}
+.coll-tab.active{color:var(--charcoal);border-bottom-color:var(--warm)}
+.coll-panel{display:none}.coll-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.coll-item{position:relative;overflow:hidden;cursor:pointer;text-decoration:none;display:block}
+.coll-item:first-child{grid-column:1/-1;height:440px}
+.coll-item:not(:first-child){height:320px}
+.coll-item img{width:100%;height:100%;object-fit:cover;transition:transform 1.8s cubic-bezier(.22,.61,.36,1)}
+.coll-item:hover img{transform:scale(1.05)}
+.coll-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,6,.82) 0%,rgba(10,8,6,.04) 52%)}
+.coll-info{position:absolute;bottom:0;left:0;right:0;padding:42px 38px;color:var(--ivory)}
+.coll-tag{font-family:var(--sans);font-size:8.5px;letter-spacing:3px;text-transform:uppercase;color:var(--warm);margin-bottom:10px}
+.coll-name{font-family:var(--serif);font-size:28px;font-weight:300;line-height:1.15;margin-bottom:5px;letter-spacing:.3px}
+.coll-meta{font-family:var(--sans);font-size:11px;color:rgba(250,248,244,.52);display:flex;gap:16px;font-weight:300}
+
+/* ── SPECTACULAR CITY MAP ── */
+.citymap-section{background:var(--charcoal)}
+.citymap-header{padding:80px 48px 48px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:flex-start}
+.citymap-controls{display:flex;flex-direction:column;gap:20px;padding-top:8px}
+.citymap-ctrl-label{font-family:var(--sans);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:rgba(201,185,150,.45);display:block;margin-bottom:10px}
+.citymap-apt-btns{display:flex;gap:6px;flex-wrap:wrap}
+.citymap-apt-btn{font-family:var(--sans);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 14px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(250,248,244,.4);cursor:pointer;transition:all .25s;white-space:nowrap}
+.citymap-apt-btn:hover{border-color:rgba(201,185,150,.35);color:rgba(250,248,244,.8)}
+.citymap-apt-btn.selected{border-color:var(--warm);color:var(--warm);background:rgba(201,185,150,.08)}
+.citymap-dest-btns{display:flex;gap:8px;flex-wrap:wrap}
+.citymap-dest-btn{font-family:var(--sans);font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:10px 16px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(250,248,244,.45);cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.citymap-dest-btn:hover{border-color:rgba(201,185,150,.45);color:rgba(250,248,244,.85);background:rgba(201,185,150,.06)}
+.citymap-dest-btn.active{border-color:var(--warm);color:var(--charcoal);background:var(--warm)}
+.citymap-dest-btn.active svg{stroke:var(--charcoal)}
+.citymap-route-result{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:14px 18px;display:flex;align-items:center;gap:10px}
+.citymap-route-clear{background:none;border:none;color:rgba(250,248,244,.3);cursor:pointer;font-size:18px;line-height:1;margin-left:auto;padding:0}
+.citymap-route-clear:hover{color:var(--warm)}
+.citymap-map{height:580px}
+.citymap-legend{padding:16px 48px;display:flex;gap:28px;flex-wrap:wrap;background:rgba(255,255,255,.02);border-top:1px solid rgba(255,255,255,.06)}
+.citymap-legend-item{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(250,248,244,.35)}
+.citymap-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.citymap-legend-dot.apt{background:var(--warm);border-radius:2px;width:10px;height:10px}
+.citymap-legend-dot.landmark{background:rgba(210,195,170,.65)}
+.citymap-legend-dot.gastro{background:#c47a6a}
+.citymap-legend-dot.park{background:#7aab8a}
+.citymap-legend-dot.museum{background:#8888bb}
+@media(max-width:900px){
+  .citymap-header{grid-template-columns:1fr;gap:36px;padding:60px 24px 36px}
+  .citymap-map{height:420px}
+  .citymap-legend{padding:14px 24px;gap:16px}
+}
+
+/* ── SERVICES ── */
+.services{background:var(--ivory);padding:112px 48px 128px}
+.services-layout{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:96px;align-items:center}
+.services-list{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:48px;border-top:1px solid var(--light)}
+.svc{display:flex;flex-direction:column;gap:8px;padding:28px 24px 28px 0;border-bottom:1px solid var(--light)}
+.svc:nth-child(even){padding-left:24px;padding-right:0;border-left:1px solid var(--light)}
+.svc-num{font-family:var(--sans);font-size:8px;letter-spacing:2.5px;color:var(--warm);margin-bottom:6px;text-transform:uppercase}
+.svc-name{font-family:var(--serif);font-size:19px;font-weight:300;margin:0;letter-spacing:.2px}
+.svc-body{font-family:var(--sans);font-size:12px;line-height:1.85;color:var(--mid);margin:0;font-weight:300}
+/* services editorial image composition */
+.services-img-col{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:auto auto;gap:3px}
+.svc-img-main{grid-row:1/3;overflow:hidden;position:relative}
+.svc-img-main img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.8s cubic-bezier(.22,.61,.36,1);min-height:480px}
+.svc-img-main:hover img{transform:scale(1.04)}
+.svc-img-secondary{overflow:hidden;height:240px}
+.svc-img-secondary img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.8s cubic-bezier(.22,.61,.36,1)}
+.svc-img-secondary:hover img{transform:scale(1.04)}
+.svc-img-accent{background:var(--accent);height:240px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 26px;position:relative;overflow:hidden}
+.svc-img-accent::before{content:'';position:absolute;top:-30px;left:-20px;width:180px;height:180px;border-radius:50%;background:rgba(201,185,150,.035)}
+.svc-img-accent-num{font-family:var(--serif);font-size:62px;font-weight:300;color:rgba(201,185,150,.14);line-height:1;margin-bottom:14px}
+.svc-img-accent-text{font-family:var(--sans);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:rgba(201,185,150,.45);line-height:1.8}
+
+/* ── FULL BANNER ── */
+.banner{position:relative;height:660px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.banner-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 8s ease}
+.banner:hover .banner-bg{transform:scale(1.04)}
+.banner-overlay{position:absolute;inset:0;background:linear-gradient(175deg,rgba(10,8,6,.58) 0%,rgba(10,8,6,.18) 42%,rgba(10,8,6,.72) 100%)}
+.banner-content{position:relative;z-index:2;text-align:center;color:var(--ivory);max-width:660px;padding:0 24px}
+.banner-label{font-family:var(--sans);font-size:8.5px;letter-spacing:5px;text-transform:uppercase;color:var(--warm);margin-bottom:22px;display:block}
+.banner-title{font-family:var(--serif);font-size:clamp(52px,7vw,92px);font-weight:300;line-height:.92;margin-bottom:12px;letter-spacing:1px}
+.banner-title em{font-style:italic}
+.banner-sub{font-family:var(--sans);font-size:9.5px;letter-spacing:4px;text-transform:uppercase;color:rgba(250,248,244,.42);margin-bottom:28px}
+.banner-price{font-family:var(--serif);font-size:18px;font-weight:300;color:rgba(250,248,244,.65);font-style:italic;margin-bottom:42px}
+
+/* ── REVIEWS ── */
+.reviews-section{background:var(--charcoal);padding:112px 48px 128px}
+.reviews-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+/* featured quote */
+.reviews-aggregate{display:flex;align-items:center;gap:24px;padding:28px 36px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.reviews-agg-val{font-family:var(--serif);font-size:60px;font-weight:300;color:var(--ivory);line-height:1}
+.reviews-agg-stars{color:var(--warm);font-size:16px;letter-spacing:4px;margin-bottom:6px}
+.reviews-agg-label{font-family:var(--sans);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(250,248,244,.35)}
+.review-card{position:relative;padding:44px 40px 42px;background:rgba(255,255,255,.022);overflow:hidden;transition:background .45s ease,border-top-color .45s ease;border-top:1.5px solid rgba(201,185,150,.08)}
+.review-card:hover{background:rgba(255,255,255,.045);border-top-color:var(--warm)}
+.review-card::before{content:'"';position:absolute;top:4px;left:24px;font-family:var(--serif);font-size:140px;color:rgba(201,185,150,.04);line-height:1;pointer-events:none}
+.review-stars{display:flex;gap:2px;margin-bottom:22px}
+.review-star{color:var(--warm);font-size:10px;letter-spacing:1px}
+.review-text{font-family:var(--serif);font-size:18px;font-weight:300;font-style:italic;line-height:1.78;color:rgba(250,248,244,.84);margin-bottom:32px}
+.review-footer{display:flex;align-items:center;gap:14px;border-top:1px solid rgba(255,255,255,.06);padding-top:24px}
+.review-avatar{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:10px;font-weight:400;color:var(--charcoal);letter-spacing:1px;flex-shrink:0}
+.review-author-name{font-family:var(--serif);font-size:16px;font-weight:300;color:var(--ivory)}
+.review-author-meta{font-family:var(--sans);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(250,248,244,.25);margin-top:3px}
+.review-platform-badge{position:absolute;top:22px;right:24px;font-family:var(--sans);font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(201,185,150,.24);border:1px solid rgba(201,185,150,.08);padding:5px 10px}
+
+/* ── MAP TEASER (mini, links to apartments.html for full map) ── */
+.map-teaser{background:var(--charcoal);padding:112px 48px 128px;border-top:2px solid rgba(201,185,150,.14)}
+.map-teaser-inner{max-width:1400px;margin:0 auto}
+.map-teaser-layout{display:grid;grid-template-columns:1fr 1.7fr;gap:88px;align-items:center}
+.map-teaser-body{font-family:var(--sans);font-size:13.5px;color:rgba(250,248,244,.42);line-height:1.9;margin-top:22px;margin-bottom:0;font-weight:300}
+.map-teaser-map{position:relative;border:1px solid rgba(255,255,255,.07)}
+@keyframes mapFadeIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+.map-expand-cta{position:absolute;bottom:16px;right:16px;z-index:500;background:rgba(22,18,14,.88);backdrop-filter:blur(14px);border:1px solid rgba(201,185,150,.28);color:var(--warm);font-family:var(--sans);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;padding:11px 18px;text-decoration:none;display:flex;align-items:center;gap:9px;transition:all .3s cubic-bezier(.22,.61,.36,1);cursor:pointer;outline:none}
+.map-expand-cta:hover{background:var(--warm);color:var(--charcoal);border-color:var(--warm)}
+.map-expand-cta svg{transition:stroke .3s}
+.map-expand-cta:hover svg{stroke:var(--charcoal)}
+/* keep legacy vm-* so apartments.html map still works */
+.viertel-map{background:var(--charcoal)}
+.vm-split{display:grid;grid-template-columns:30fr 70fr;min-height:680px}
+.vm-side{padding:64px 52px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(255,255,255,.06);background:var(--accent)}
+.vm-map-col{position:relative;display:flex;flex-direction:column}
+.vm-map-col .vm-wrap{flex:1;position:relative}
+/* keep vm-header as legacy alias in case used elsewhere */
+.vm-header{padding:72px 48px 36px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:flex-end}
+.vm-route-block{display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.vm-ctrl-label{font-family:var(--sans);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:rgba(250,248,244,.35);display:block;margin-bottom:6px}
+.vm-wrap{position:relative}
+.vm-cats{position:absolute;top:20px;left:20px;z-index:500;display:flex;gap:5px;flex-wrap:wrap;max-width:520px}
+.vm-cat{font-family:var(--sans);font-size:8.5px;letter-spacing:1.8px;text-transform:uppercase;padding:7px 13px;background:rgba(250,248,244,.93);backdrop-filter:blur(14px);border:1px solid rgba(26,23,20,.14);color:rgba(26,23,20,.55);cursor:pointer;transition:all .2s;white-space:nowrap}
+.vm-cat:hover{border-color:rgba(201,185,150,.5);color:var(--warm)}
+.vm-cat.active{border-color:var(--warm);color:var(--warm);background:rgba(250,248,244,.98)}
+.vm-toggles{position:absolute;top:20px;right:20px;z-index:500;display:flex;gap:5px}
+.vm-toggle{font-family:var(--sans);font-size:8.5px;letter-spacing:1.8px;text-transform:uppercase;padding:7px 13px;background:rgba(250,248,244,.88);backdrop-filter:blur(14px);border:1px solid rgba(26,23,20,.14);color:rgba(26,23,20,.4);cursor:pointer;transition:all .2s}
+.vm-toggle.active{border-color:rgba(26,23,20,.35);color:var(--charcoal)}
+.vm-toggle:hover{color:rgba(26,23,20,.7)}
+.vm-detail{position:absolute;bottom:20px;right:20px;z-index:500;width:300px;max-height:calc(100% - 72px);background:rgba(250,248,244,.97);backdrop-filter:blur(20px);border:1px solid rgba(26,23,20,.12);box-shadow:0 4px 32px rgba(0,0,0,.1);overflow:hidden;display:flex;flex-direction:column;transition:opacity .3s}
+.vm-di{height:150px;background-size:cover;background-position:center;position:relative;flex-shrink:0}
+.vm-di::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(250,248,244,.7) 0%,transparent 55%)}
+.vm-di-badge{position:absolute;bottom:10px;left:14px;z-index:2;font-family:var(--sans);font-size:7.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--warm)}
+.vm-db{padding:14px 16px 0;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:rgba(201,185,150,.3) transparent}
+.vm-db-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}
+.vm-db-name{font-family:var(--serif);font-size:18px;font-weight:300;color:var(--charcoal);line-height:1.2}
+.vm-db-dist{font-family:var(--sans);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:rgba(26,23,20,.45);margin-top:3px}
+.vm-db-price{font-family:var(--serif);font-size:15px;color:var(--warm);white-space:nowrap;padding-top:2px}
+.vm-db-desc{font-family:var(--sans);font-size:10.5px;line-height:1.65;color:rgba(26,23,20,.5);margin-bottom:10px}
+.vm-sec{font-family:var(--sans);font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(26,23,20,.35);margin-bottom:7px}
+.vm-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.vm-pill{font-family:var(--sans);font-size:10px;padding:4px 9px;border:1px solid rgba(26,23,20,.1);background:rgba(26,23,20,.03);color:rgba(26,23,20,.55);line-height:1.3}
+.vm-travel-pill{font-family:var(--sans);font-size:10px;padding:4px 9px;border:1px solid rgba(201,185,150,.3);background:rgba(201,185,150,.07);color:rgba(26,23,20,.6);line-height:1.3}
+.vm-divider{height:1px;background:rgba(26,23,20,.07);margin:10px 0}
+.vm-cta{display:block;font-family:var(--sans);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--warm);text-decoration:none;padding:11px 16px;border-top:1px solid rgba(26,23,20,.09);transition:background .2s;margin-top:10px}
+.vm-cta:hover{background:rgba(201,185,150,.1);color:#b5927d}
+.vm-legend{padding:14px 48px;display:flex;gap:24px;flex-wrap:wrap;background:rgba(0,0,0,.18);border-top:1px solid rgba(255,255,255,.06)}
+@media(max-width:900px){
+  .vm-split{grid-template-columns:1fr}
+  .vm-side{padding:52px 24px 40px;background:var(--charcoal)}
+  .vm-map-col{min-height:480px}
+  #map-home{min-height:420px!important}
+  .vm-cats{top:12px;left:12px;max-width:calc(100% - 24px)}
+  .vm-toggles{display:none}
+  .vm-detail{width:calc(100% - 24px);left:12px;right:12px;bottom:12px;max-height:50vh}
+  .vm-legend{padding:12px 24px;gap:14px}
+}
+
+/* ── FLATPICKR — Ludwig Dark Theme ── */
+.flatpickr-calendar{background:rgba(18,14,11,.99)!important;border:1px solid rgba(201,185,150,.2)!important;border-radius:0!important;box-shadow:0 16px 64px rgba(0,0,0,.75)!important;font-family:'Jost',sans-serif!important;z-index:100000!important}
+.flatpickr-months{background:transparent!important;padding:6px 0}
+.flatpickr-month{background:transparent!important;color:#faf8f4!important;fill:rgba(201,185,150,.5)!important}
+.flatpickr-monthDropdown-months{background:rgba(18,14,11,.99)!important;color:#faf8f4}
+.flatpickr-current-month{font-family:'Cormorant Garamond',serif!important;font-size:16px!important;font-weight:300!important;color:#faf8f4!important;padding-top:6px!important}
+.flatpickr-current-month input.cur-year{color:#faf8f4!important;font-family:'Cormorant Garamond',serif!important}
+.flatpickr-weekdays{background:transparent!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+.flatpickr-weekday{background:transparent!important;color:rgba(201,185,150,.4)!important;font-family:'Jost',sans-serif!important;font-size:8px!important;letter-spacing:2px!important}
+.dayContainer{padding:4px!important}
+.flatpickr-day{color:rgba(250,248,244,.65)!important;border-radius:0!important;font-family:'Jost',sans-serif!important;font-size:11.5px!important;font-weight:300!important;border-color:transparent!important}
+.flatpickr-day:hover{background:rgba(201,185,150,.12)!important;border-color:transparent!important;color:#faf8f4!important}
+.flatpickr-day.today{color:#c9b996!important;font-weight:400!important}
+.flatpickr-day.selected,.flatpickr-day.selected:hover{background:#c9b996!important;border-color:#c9b996!important;color:#1a1714!important;font-weight:500!important}
+.flatpickr-day.disabled,.flatpickr-day.prevMonthDay,.flatpickr-day.nextMonthDay{color:rgba(250,248,244,.12)!important}
+.flatpickr-prev-month svg,.flatpickr-next-month svg{fill:rgba(201,185,150,.45)!important}
+.flatpickr-prev-month:hover svg,.flatpickr-next-month:hover svg{fill:#c9b996!important}
+
+/* nl-form kept for legacy references */
+.nl-form{display:flex;gap:0;max-width:420px;margin:0 auto}
+
+/* ── BLOG × NEWSLETTER FUSION ── */
+.bn-section{background:var(--charcoal);border-top:2px solid rgba(201,185,150,.18)}
+.bn-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.bn-blog{padding:88px 64px 88px 48px;border-right:1px solid rgba(255,255,255,.06)}
+.bn-nl{padding:88px 48px 88px 64px;display:flex;flex-direction:column;justify-content:center}
+.bn-heading{font-family:var(--serif);font-size:clamp(30px,3vw,46px);font-weight:300;color:var(--ivory);margin:20px 0 16px;line-height:1.06;letter-spacing:.3px}
+.bn-sub{font-family:var(--sans);font-size:13px;color:rgba(250,248,244,.32);line-height:1.9;margin-bottom:36px;font-weight:300}
+.bn-posts{display:grid;gap:2px;margin-top:36px}
+.bn-post{display:grid;grid-template-columns:108px 1fr;gap:0;text-decoration:none;background:rgba(255,255,255,.02);transition:background .35s,border-color .35s;border-left:1.5px solid transparent}
+.bn-post:hover{background:rgba(255,255,255,.048);border-left-color:rgba(201,185,150,.35)}
+.bn-post-img-wrap{width:108px;height:82px;overflow:hidden;background:rgba(201,185,150,.06);flex-shrink:0}
+.bn-post-img{height:82px;object-fit:cover;width:100%;display:block;filter:brightness(.72);transition:filter .4s,transform .8s cubic-bezier(.22,.61,.36,1)}
+.bn-post:hover .bn-post-img{filter:brightness(.92);transform:scale(1.06)}
+.bn-post-body{padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.bn-post-tag{font-family:var(--sans);font-size:7.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--warm)}
+.bn-post-title{font-family:var(--serif);font-size:15px;font-weight:300;color:var(--ivory);line-height:1.3}
+.bn-post-date{font-family:var(--sans);font-size:8.5px;letter-spacing:1.5px;color:rgba(250,248,244,.28)}
+.bn-form{display:flex;gap:0;margin-bottom:24px}
+.nl-input{flex:1;font-family:var(--sans);font-size:13px;padding:16px 18px;border:1px solid rgba(255,255,255,.12);border-right:none;background:rgba(255,255,255,.04);color:var(--ivory);outline:none;transition:border-color .3s}
+.nl-input::placeholder{color:rgba(250,248,244,.25)}
+.nl-input:focus{border-color:rgba(201,185,150,.4)}
+.nl-submit{font-family:var(--sans);font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:16px 28px;background:var(--warm);color:var(--charcoal);border:none;cursor:pointer;transition:background .3s;white-space:nowrap;font-weight:400}
+.nl-submit:hover{background:#b5a27d}
+.bn-perks{display:flex;flex-direction:column;gap:13px;border-top:1px solid rgba(255,255,255,.055);padding-top:22px;margin-top:2px}
+.bn-perk{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:11.5px;color:rgba(250,248,244,.3);font-weight:300}
+.bn-perk-dot{width:22px;height:1px;background:rgba(201,185,150,.4);flex-shrink:0}
+
+@media(max-width:1100px){
+  .why-editorial{grid-template-columns:1fr;min-height:auto}
+  .why-ed-img{height:480px}
+  .why-ed-content{padding:64px 48px}
+  .map-teaser-layout{grid-template-columns:1fr;gap:52px}
+  .map-teaser-map{height:380px}
+}
+@media(max-width:900px){
+  .featured-grid{grid-template-columns:1fr}
+  .coll-panel.active{grid-template-columns:1fr}
+  .coll-item:first-child{height:300px}
+  .services-layout{grid-template-columns:1fr;gap:52px}
+  .services-img-col{grid-template-columns:1fr 1fr}
+  .svc-img-main{grid-row:auto;min-height:280px!important}
+  .services-list{grid-template-columns:1fr}
+  .reviews-grid{grid-template-columns:1fr}
+  .bn-inner{grid-template-columns:1fr}
+  .bn-blog,.bn-nl{padding:52px 28px}
+  .bn-blog{border-right:none;border-bottom:1px solid rgba(255,255,255,.07)}
+  .featured{padding:72px 24px}
+  .collection{padding:60px 24px}
+  .services{padding:72px 24px}
+  .reviews-section{padding:72px 24px}
+  .why{padding:0}
+  .why-ed-content{padding:52px 24px}
+  .map-teaser{padding:72px 24px}
+  .reviews-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Start</a></li>
+    <li><a href="apartments.html">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html">Kontakt</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-slides">
+    <div class="hero-slide active" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/eff2e33c4c5101f8c3e70d71a09900e52dbb6858-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp')"></div>
+    <div class="hero-slide" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/920fe660c60ebd1e48cb3e54f8d9b0aa59bdbe7b-2048x1010.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp')"></div>
+    <div class="hero-slide" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/b3b3aeccf2f49f130386bd4688e86e9eb3e6e903-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp')"></div>
+    <div class="hero-slide" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/4e1230c7b01937e2ac72a641932abfecfccc98bd-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp')"></div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Ludwig · München</p>
+    <h1 class="hero-title">Wohnen wie<br><em>zuhause</em></h1>
+    <p class="hero-sub">Exklusive Apartments &ensp;·&ensp; Beste Lagen &ensp;·&ensp; Persönlicher Service</p>
+  </div>
+  <!-- HERO SEARCH — embedded at bottom of hero -->
+  <div class="hero-search">
+    <div class="hero-search-inner">
+      <div class="hero-search-bar">
+        <!-- District field with image dropdown -->
+        <div class="hs-field" id="hs-district-field" style="position:relative">
+          <div class="hs-label">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Lage / Viertel
+          </div>
+          <div class="hs-value" id="hs-district-value" style="display:flex;align-items:center;justify-content:space-between">
+            <span id="hs-district-display">Alle Viertel</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(201,185,150,.5)" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <input type="hidden" id="search-district" value="">
+          <!-- District image panel -->
+          <div class="hs-district-panel" id="hs-district-panel">
+            <div class="hs-dist-opt" data-value="" data-label="Alle Viertel" style="background:rgba(201,185,150,.1);display:flex;align-items:center;justify-content:center;grid-column:1/-1">
+              <div class="hs-dist-info" style="position:static;padding:16px;background:none">
+                <span class="hs-dist-name" style="font-size:13px;color:var(--warm)">Alle Viertel anzeigen</span>
+                <span class="hs-dist-count">6 Apartments</span>
+              </div>
+            </div>
+            <a class="hs-dist-opt" data-value="Maxvorstadt" data-label="Maxvorstadt">
+              <img src="https://www.muenchen.travel/var/ger_muc/storage/images/_aliases/stage_large/8/4/5/8/68548-1-ger-DE/akademie-der-bildenden-kuenste-herbst-foto-sven-kolb-3000.jpg" alt="Maxvorstadt">
+              <div class="hs-dist-info"><span class="hs-dist-name">Maxvorstadt</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+            <a class="hs-dist-opt" data-value="Schwabing" data-label="Schwabing">
+              <img src="https://www.in-muenchen.de/cdn-cgi/imagedelivery/SDGbYXQ9uWAcbbiCc0hd-g/aefa1775-06c2-4809-6db1-242993a9b200/w=1200,fit=cover" alt="Schwabing">
+              <div class="hs-dist-info"><span class="hs-dist-name">Schwabing</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+            <a class="hs-dist-opt" data-value="Lehel" data-label="Lehel">
+              <img src="https://www.muenchen.travel/var/ger_muc/storage/images/_aliases/stage_large/4/6/0/9/259064-1-ger-DE/rundgang-muenchen-74a3155-foto-frank-stolle-sm-3000.jpg" alt="Lehel">
+              <div class="hs-dist-info"><span class="hs-dist-name">Lehel</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+            <a class="hs-dist-opt" data-value="Altstadt" data-label="Altstadt">
+              <img src="https://images.pexels.com/photos/10701607/pexels-photo-10701607.jpeg" alt="Altstadt">
+              <div class="hs-dist-info"><span class="hs-dist-name">Altstadt</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+            <a class="hs-dist-opt" data-value="Haidhausen" data-label="Haidhausen">
+              <img src="https://images.trvl-media.com/place/553248635213109924/2eeabd7d-29d9-4b11-99c3-5060b7bd61eb.jpg" alt="Haidhausen">
+              <div class="hs-dist-info"><span class="hs-dist-name">Haidhausen</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+            <a class="hs-dist-opt" data-value="Bogenhausen" data-label="Bogenhausen">
+              <img src="https://www.muenchen.travel/var/ger_muc/storage/images/_aliases/stage_large/7/6/3/2/1452367-1-ger-DE/geschichten-muenchen-friedensengel-8433-foto-frank-stolle-3000x2000.jpg" alt="Bogenhausen">
+              <div class="hs-dist-info"><span class="hs-dist-name">Bogenhausen</span><span class="hs-dist-count">1 Apartment</span></div>
+            </a>
+          </div>
+        </div>
+        <!-- Checkin -->
+        <div class="hs-field">
+          <div class="hs-label">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Anreise
+          </div>
+          <div class="hs-value">
+            <input class="hs-input" id="hs-checkin" placeholder="Datum wählen" readonly>
+          </div>
+        </div>
+        <!-- Checkout -->
+        <div class="hs-field">
+          <div class="hs-label">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Abreise
+          </div>
+          <div class="hs-value">
+            <input class="hs-input" id="hs-checkout" placeholder="Datum wählen" readonly>
+            <span class="hs-nights" id="hs-nights" style="display:none"></span>
+          </div>
+        </div>
+        <!-- Guests -->
+        <div class="hs-field">
+          <div class="hs-label">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/></svg>
+            Gäste
+          </div>
+          <div class="hs-value">
+            <select class="hs-select" id="hs-guests">
+              <option value="1">1 Gast</option>
+              <option value="2" selected>2 Gäste</option>
+              <option value="3">3 Gäste</option>
+              <option value="4">4 Gäste</option>
+              <option value="5">5 Gäste</option>
+              <option value="6">6 Gäste</option>
+            </select>
+          </div>
+        </div>
+        <!-- Search button -->
+        <button class="hs-submit" onclick="doHeroSearch()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Suchen
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span class="hero-scroll-label">Mehr entdecken</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+  <div class="hero-dots">
+    <div class="hero-dot active"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+    <div class="hero-dot"></div>
+  </div>
+</div>
+
+<!-- FEATURED APARTMENTS -->
+<div class="featured">
+  <div class="section-inner">
+    <div class="featured-header reveal">
+      <div>
+        <span class="section-label">Unsere Unterkünfte</span>
+        <h2 class="section-title">Ausgewählte<br><em>Apartments</em></h2>
+      </div>
+      <a href="apartments.html" class="link-arrow">Alle 7 ansehen</a>
+    </div>
+    <div class="featured-grid" id="featured-grid"></div>
+  </div>
+</div>
+
+<!-- WHY LUDWIG — editorial 2-col -->
+<div class="why">
+  <div class="why-editorial">
+    <!-- Left: large image -->
+    <div class="why-ed-img reveal-scale">
+      <img src="https://cdn.sanity.io/images/syvyizkc/production/bbd6f63b8c3a1a6946c3a9faf22fe0d7f867ed18-1749x2144.jpg?w=1200&fm=webp&q=85" alt="Ludwig Apartment München">
+      <div class="why-ed-img-overlay"></div>
+    </div>
+    <!-- Right: content -->
+    <div class="why-ed-content">
+      <div class="reveal">
+        <span class="section-label" style="color:var(--warm)">Warum Ludwig?</span>
+        <h2 class="section-title" style="color:var(--ivory);margin-top:14px;margin-bottom:0">Mehr als eine<br><em>Unterkunft</em></h2>
+      </div>
+      <div class="why-ed-items why-ed-top-border">
+        <div class="why-ed-item">
+          <span class="why-ed-num">01</span>
+          <div>
+            <h3 class="why-ed-title">Kuratierte Auswahl</h3>
+            <p class="why-ed-body">Jedes Apartment wird persönlich ausgewählt, eingerichtet und betreut. Kein Kompromiss bei Lage, Qualität oder Atmosphäre.</p>
+          </div>
+        </div>
+        <div class="why-ed-item">
+          <span class="why-ed-num">02</span>
+          <div>
+            <h3 class="why-ed-title">Privates Zuhause, kein Hotel</h3>
+            <p class="why-ed-body">Voll ausgestattete Küche, echte Möbel, Ihre eigene Adresse. Kein Hotelflur, keine Rezeption — nur Ihr Apartment.</p>
+          </div>
+        </div>
+        <div class="why-ed-item">
+          <span class="why-ed-num">03</span>
+          <div>
+            <h3 class="why-ed-title">Echter Münchner Service</h3>
+            <p class="why-ed-body">Persönlicher Check-in, Restauranttipps, schnelle Hilfe. Kein Call-Center — ein echter Mensch, immer erreichbar.</p>
+          </div>
+        </div>
+        <div class="why-ed-item">
+          <span class="why-ed-num">04</span>
+          <div>
+            <h3 class="why-ed-title">Beste Lagen Münchens</h3>
+            <p class="why-ed-body">Sieben Viertel, sieben Charaktere. Apartments, die München lebendig machen — immer dort, wo die Stadt wirklich lebt.</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" style="margin-top:44px">
+        <a href="apartments.html" class="link-arrow warm">Alle Apartments entdecken</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTION / TABS -->
+<div class="collection">
+  <div class="section-inner">
+    <div class="coll-header reveal">
+      <div>
+        <span class="section-label">Für jeden Anlass</span>
+        <h2 class="section-title" style="margin-bottom:0">Finden Sie Ihr<br><em>perfektes Apartment</em></h2>
+      </div>
+    </div>
+    <div class="coll-tabs" style="margin-top:40px">
+      <button class="coll-tab active">Für Paare</button>
+      <button class="coll-tab">Für Familien</button>
+      <button class="coll-tab">Kurzaufenthalt</button>
+      <button class="coll-tab">Langzeitaufenthalt</button>
+    </div>
+    <!-- Paare -->
+    <div class="coll-panel active">
+      <a href="apartment.html?id=schwabing" class="coll-item">
+        <img src="https://cdn.sanity.io/images/syvyizkc/production/4e1230c7b01937e2ac72a641932abfecfccc98bd-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp" alt="Schwabing">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Schwabing · 1 Schlafzimmer</p><h3 class="coll-name">Ludwig Schwabing</h3><div class="coll-meta"><span>72 m²</span><span>·</span><span>Ab 179 € / Nacht</span><span>·</span><span>★ 4.93</span></div></div>
+      </a>
+      <a href="apartment.html?id=altstadt" class="coll-item">
+        <img src="https://cdn.sanity.io/images/syvyizkc/production/b3b3aeccf2f49f130386bd4688e86e9eb3e6e903-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp" alt="Altstadt">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Altstadt · 1 Schlafzimmer</p><h3 class="coll-name">Ludwig Altstadt</h3><div class="coll-meta"><span>58 m²</span><span>·</span><span>Ab 195 € / Nacht</span><span>·</span><span>★ 4.88</span></div></div>
+      </a>
+      <a href="apartment.html?id=lehel" class="coll-item">
+        <img src="https://cdn.sanity.io/images/syvyizkc/production/920fe660c60ebd1e48cb3e54f8d9b0aa59bdbe7b-2048x1010.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp" alt="Lehel">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Lehel · Altbau</p><h3 class="coll-name">Ludwig Lehel</h3><div class="coll-meta"><span>98 m²</span><span>·</span><span>Ab 225 € / Nacht</span><span>·</span><span>★ 4.91</span></div></div>
+      </a>
+    </div>
+    <!-- Familien -->
+    <div class="coll-panel">
+      <a href="apartment.html?id=haidhausen" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=1400&q=85" alt="Haidhausen">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Haidhausen · 2 Schlafzimmer</p><h3 class="coll-name">Ludwig Haidhausen</h3><div class="coll-meta"><span>108 m²</span><span>·</span><span>Privater Garten</span><span>·</span><span>Ab 215 € / Nacht</span></div></div>
+      </a>
+      <a href="apartment.html?id=maxvorstadt" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1400&q=85" alt="Maxvorstadt">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Maxvorstadt · 2 Schlafzimmer</p><h3 class="coll-name">Ludwig Maxvorstadt</h3><div class="coll-meta"><span>120 m²</span><span>·</span><span>Balkon</span><span>·</span><span>Ab 249 € / Nacht</span></div></div>
+      </a>
+      <a href="apartment.html?id=bogenhausen" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=85" alt="Bogenhausen">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Bogenhausen · 3 Schlafzimmer</p><h3 class="coll-name">Ludwig Bogenhausen</h3><div class="coll-meta"><span>185 m²</span><span>·</span><span>Penthouse</span><span>·</span><span>Ab 385 € / Nacht</span></div></div>
+      </a>
+    </div>
+    <!-- Kurzaufenthalt -->
+    <div class="coll-panel">
+      <a href="apartment.html?id=altstadt" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1400&q=85" alt="Altstadt">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">2–4 Nächte · Altstadt</p><h3 class="coll-name">Ludwig Altstadt</h3><div class="coll-meta"><span>Marienplatz 3 Min.</span><span>·</span><span>Ab 195 € / Nacht</span></div></div>
+      </a>
+      <a href="apartment.html?id=lehel" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1400&q=85" alt="Lehel">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">2–4 Nächte · Lehel</p><h3 class="coll-name">Ludwig Lehel</h3><div class="coll-meta"><span>Isar 3 Min.</span><span>·</span><span>Ab 225 € / Nacht</span></div></div>
+      </a>
+      <a href="apartment.html?id=schwabing" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1400&q=85" alt="Schwabing">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">2–4 Nächte · Schwabing</p><h3 class="coll-name">Ludwig Schwabing</h3><div class="coll-meta"><span>Englischer Garten 5 Min.</span><span>·</span><span>Ab 179 € / Nacht</span></div></div>
+      </a>
+    </div>
+    <!-- Langzeit -->
+    <div class="coll-panel">
+      <a href="apartment.html?id=maxvorstadt" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1400&q=85" alt="Maxvorstadt">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Ab 30 Nächte · Maxvorstadt</p><h3 class="coll-name">Ludwig Maxvorstadt</h3><div class="coll-meta"><span>120 m²</span><span>·</span><span>Sonderpreise auf Anfrage</span></div></div>
+      </a>
+      <a href="apartment.html?id=bogenhausen" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1400&q=85" alt="Bogenhausen">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Ab 30 Nächte · Bogenhausen</p><h3 class="coll-name">Ludwig Bogenhausen</h3><div class="coll-meta"><span>185 m²</span><span>·</span><span>Exklusiv auf Anfrage</span></div></div>
+      </a>
+      <a href="apartment.html?id=haidhausen" class="coll-item">
+        <img src="https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=1400&q=85" alt="Haidhausen">
+        <div class="coll-overlay"></div>
+        <div class="coll-info"><p class="coll-tag">Ab 30 Nächte · Haidhausen</p><h3 class="coll-name">Ludwig Haidhausen</h3><div class="coll-meta"><span>Garten · 108 m²</span><span>·</span><span>Sonderpreise auf Anfrage</span></div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<div class="services">
+  <div class="services-layout">
+    <div class="reveal-left">
+      <span class="section-label">Rundum-Service</span>
+      <h2 class="section-title">Mehr als nur<br><em>vier Wände</em></h2>
+      <div class="section-rule"></div>
+      <p class="section-body">Wir kümmern uns um alles — damit Sie sich vom ersten Moment an wirklich zu Hause fühlen. Nicht wie in einem Hotel, sondern besser.</p>
+      <div class="services-list">
+        <div class="svc"><span class="svc-num">01</span><h3 class="svc-name">Persönlicher Empfang</h3><p class="svc-body">Wir begrüßen Sie persönlich und zeigen Ihnen Ihr Apartment. Auf Wunsch mit vorbereiteter Einkaufstasche.</p></div>
+        <div class="svc"><span class="svc-num">02</span><h3 class="svc-name">24 / 7 Erreichbar</h3><p class="svc-body">Unser Team ist jederzeit für Sie da — bei Fragen, Wünschen, oder wenn doch mal etwas nicht stimmt.</p></div>
+        <div class="svc"><span class="svc-num">03</span><h3 class="svc-name">Housekeeping</h3><p class="svc-body">Täglicher oder wöchentlicher Reinigungsservice auf Wunsch — frische Handtücher und Bettwäsche inklusive.</p></div>
+        <div class="svc"><span class="svc-num">04</span><h3 class="svc-name">München-Insider</h3><p class="svc-body">Unsere Empfehlungen kommen nicht aus dem Reiseführer. Restaurants, Events und Geheimtipps, die wirklich stimmen.</p></div>
+      </div>
+      <a href="ueber-uns.html" class="link-arrow" style="margin-top:36px;display:inline-block">Mehr über uns</a>
+    </div>
+    <div class="services-img-col reveal-right">
+      <!-- tall portrait, spans full height on left -->
+      <div class="svc-img-main">
+        <img src="https://cdn.sanity.io/images/syvyizkc/production/4e1230c7b01937e2ac72a641932abfecfccc98bd-2048x1367.jpg?w=900&h=1200&fit=crop&crop=center&fm=webp&q=90" alt="Ludwig Apartment">
+      </div>
+      <!-- secondary image top-right -->
+      <div class="svc-img-secondary">
+        <img src="https://cdn.sanity.io/images/syvyizkc/production/920fe660c60ebd1e48cb3e54f8d9b0aa59bdbe7b-2048x1010.jpg?w=760&h=480&fit=crop&crop=center&fm=webp&q=90" alt="Ludwig Apartment Lehel">
+      </div>
+      <!-- accent block bottom-right -->
+      <div class="svc-img-accent">
+        <div class="svc-img-accent-num">24/7</div>
+        <div class="svc-img-accent-text">Persönlicher<br>Service<br>in München</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PENTHOUSE BANNER -->
+<div class="banner">
+  <div class="banner-bg" style="background-image:url('https://cdn.sanity.io/images/syvyizkc/production/1d51861ba5dc16b6abb2871b098883a16c46a526-2048x1367.jpg?w=2048&fm=webp&q=85&fit=crop&crop=center&auto=format&fm=webp')"></div>
+  <div class="banner-overlay"></div>
+  <div class="banner-content reveal">
+    <span class="banner-label">Ludwig Bogenhausen — Penthouse</span>
+    <h2 class="banner-title">München von<br><em>oben</em></h2>
+    <p class="banner-sub">185 m² · 3 Schlafzimmer · Dachterrasse · Alpenblick</p>
+    <p class="banner-price">„Aufwachen mit Blick auf die Alpen — das Beste, was München zu bieten hat."</p>
+    <a href="apartment.html?id=bogenhausen" class="btn-warm">Penthouse entdecken</a>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<div class="reviews-section">
+  <div class="section-inner">
+    <div class="reviews-header reveal">
+      <div>
+        <span class="section-label" style="color:var(--warm)">Gästestimmen</span>
+        <h2 class="section-title" style="color:var(--ivory)">Was unsere<br><em>Gäste sagen</em></h2>
+      </div>
+      <div class="reviews-aggregate" style="flex-shrink:0">
+        <div>
+          <div class="reviews-agg-val">4.95</div>
+        </div>
+        <div>
+          <div class="reviews-agg-stars">★★★★★</div>
+          <div class="reviews-agg-label">300+ Bewertungen</div>
+          <div style="font-family:var(--sans);font-size:9px;color:rgba(250,248,244,.3);margin-top:4px;letter-spacing:1px">Airbnb · Direktbuchung</div>
+        </div>
+      </div>
+    </div>
+    <div class="reviews-grid" id="reviews-grid"></div>
+  </div>
+</div>
+
+<!-- MAP TEASER (compact; full map on apartments.html) -->
+<div class="map-teaser">
+  <div class="map-teaser-inner">
+    <div class="map-teaser-layout">
+
+      <!-- Left: text -->
+      <div class="reveal-left">
+        <span class="section-label" style="color:var(--warm)">München entdecken</span>
+        <h2 class="section-title" style="color:var(--ivory);margin-top:14px">7 Apartments,<br><em>7 Viertel</em></h2>
+        <p class="map-teaser-body">Erkunden Sie unsere Standorte mitten in Münchens schönsten Vierteln — von Schwabing bis Haidhausen, von Lehel bis Bogenhausen.</p>
+        <div style="margin-top:36px;display:flex;flex-direction:column;gap:14px">
+          <a href="apartments.html" class="btn-warm" style="display:inline-block;text-decoration:none">Alle Apartments &amp; Karte</a>
+          <a href="apartments.html" class="link-arrow warm" style="margin-top:4px">Route berechnen</a>
+        </div>
+      </div>
+
+      <!-- Right: mini Leaflet map -->
+      <div class="map-teaser-map" id="map-teaser-wrap" style="animation:mapFadeIn .9s .25s cubic-bezier(.22,.61,.36,1) backwards">
+        <div id="map-home-mini" style="height:440px"></div>
+        <button class="map-expand-cta" id="map-expand-btn" type="button">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          Karte vergrößern
+        </button>
+      </div>
+
+      <!-- Map fullscreen overlay -->
+      <div id="map-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,8,6,.92);backdrop-filter:blur(12px)">
+        <div id="map-overlay-inner" style="position:absolute;inset:32px;border:1px solid rgba(201,185,150,.15);overflow:hidden"></div>
+        <button id="map-overlay-close" style="position:absolute;top:16px;right:16px;background:rgba(250,248,244,.12);border:1px solid rgba(255,255,255,.1);color:var(--ivory);font-family:var(--sans);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;padding:10px 18px;cursor:pointer;backdrop-filter:blur(8px);transition:background .3s">Schließen ✕</button>
+        <div style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%)">
+          <a href="apartments.html" style="font-family:var(--sans);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--warm);text-decoration:none;padding:12px 28px;border:1px solid rgba(201,185,150,.3);display:inline-block;transition:all .3s">Alle Apartments &amp; Details →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BLOG × NEWSLETTER ──────────────────────── -->
+<div class="bn-section">
+  <div class="bn-inner">
+
+    <!-- Left: recent blog posts -->
+    <div class="bn-blog reveal-left">
+      <span class="section-label" style="color:var(--warm)">Reiseführer</span>
+      <h2 class="bn-heading">München wie<br><em>ein Einheimischer</em></h2>
+      <p class="bn-sub">Insider-Tipps, Viertel-Guides und alles, was Ihren Aufenthalt unvergesslich macht — direkt von unseren Gastgebern.</p>
+      <div class="bn-posts">
+        <a href="blog.html" class="bn-post">
+          <div class="bn-post-img-wrap">
+            <img class="bn-post-img" src="https://images.unsplash.com/photo-1564399579883-451a5d44ec08?w=220&q=82" alt="Englischer Garten" loading="lazy">
+          </div>
+          <div class="bn-post-body">
+            <span class="bn-post-tag">Stadtleben</span>
+            <span class="bn-post-title">Der Englische Garten — Münchens grüne Seele</span>
+            <span class="bn-post-date">12. März 2025</span>
+          </div>
+        </a>
+        <a href="blog.html" class="bn-post">
+          <div class="bn-post-img-wrap">
+            <img class="bn-post-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=220&q=82" alt="Restaurants München" loading="lazy">
+          </div>
+          <div class="bn-post-body">
+            <span class="bn-post-tag">Kulinarik</span>
+            <span class="bn-post-title">Unsere 8 Lieblingsrestaurants in der Altstadt</span>
+            <span class="bn-post-date">28. Feb. 2025</span>
+          </div>
+        </a>
+        <a href="blog.html" class="bn-post">
+          <div class="bn-post-img-wrap">
+            <img class="bn-post-img" src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=220&q=82" alt="München Viertel" loading="lazy">
+          </div>
+          <div class="bn-post-body">
+            <span class="bn-post-tag">Viertel</span>
+            <span class="bn-post-title">Schwabing: Das Herz der Künstler und Cafés</span>
+            <span class="bn-post-date">15. Feb. 2025</span>
+          </div>
+        </a>
+      </div>
+      <a href="blog.html" class="link-arrow warm" style="margin-top:32px;display:inline-block">Alle Artikel lesen</a>
+    </div>
+
+    <!-- Right: newsletter -->
+    <div class="bn-nl reveal-right">
+      <span class="section-label" style="color:var(--warm)">Newsletter</span>
+      <h2 class="bn-heading">Exklusiv.<br><em>Für Sie.</em></h2>
+      <p class="bn-sub">Frühzeitiger Zugang zu neuen Apartments, exklusive Angebote und die besten München-Tipps direkt in Ihr Postfach.</p>
+      <form id="newsletter-form-main" class="bn-form">
+        <input class="nl-input" type="email" placeholder="Ihre E-Mail-Adresse" required>
+        <button class="nl-submit" type="submit">Anmelden</button>
+      </form>
+      <div class="bn-perks">
+        <div class="bn-perk"><span class="bn-perk-dot"></span>Frühzeitiger Zugang zu neuen Apartments</div>
+        <div class="bn-perk"><span class="bn-perk-dot"></span>Exklusive Gästeangebote &amp; Sonderpreise</div>
+        <div class="bn-perk"><span class="bn-perk-dot"></span>Monatliche München Insider-Tipps</div>
+        <div class="bn-perk"><span class="bn-perk-dot"></span>Kein Spam — jederzeit abmeldbar</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MÜNCHEN VIERTEL FÜR VIERTEL × KARTE (HIDDEN — kept for apartments.html reference) -->
+<div class="viertel-map" style="display:none">
+  <div class="vm-split">
+
+    <!-- LEFT: Text + Route (30%) -->
+    <div class="vm-side reveal">
+      <span class="section-label" style="color:var(--warm)">München entdecken</span>
+      <h2 class="section-title" style="color:var(--ivory);margin-bottom:18px">München<br><em>Viertel für Viertel</em></h2>
+      <p style="font-family:var(--sans);font-size:13px;line-height:1.85;color:rgba(250,248,244,.45);margin-bottom:36px">Sieben Apartments, sieben Viertel. Klicken Sie auf einen Standort — und erkunden Sie Lage, Atmosphäre und Ihre Route in die Stadt.</p>
+      <div class="vm-route-block">
+        <span class="vm-ctrl-label">Route berechnen</span>
+        <div class="citymap-dest-btns">
+          <button class="citymap-dest-btn" data-dest="airport">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5c-1.5-1.5-3.5-1.5-5 0L11 6 2.8 4.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 5.5 5.5c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+            Flughafen
+          </button>
+          <button class="citymap-dest-btn" data-dest="hbf">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v3"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="8" y1="22" x2="8" y2="20"/><line x1="16" y1="22" x2="16" y2="20"/></svg>
+            Hauptbahnhof
+          </button>
+          <button class="citymap-dest-btn" data-dest="messe">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 3v18M16 3v18M2 12h20"/></svg>
+            Messe München
+          </button>
+          <button class="citymap-dest-btn" data-dest="oktoberfest">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l4-4 4 4"/><path d="M12 2v10.5"/><path d="M20 14H4l1 7h14l1-7z"/></svg>
+            Oktoberfest
+          </button>
+        </div>
+        <div class="citymap-route-result" id="routeResult" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warm)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="routeText" style="font-family:var(--sans);font-size:11px;color:rgba(250,248,244,.8);line-height:1.5"></span>
+          <button class="citymap-route-clear" onclick="clearMapRoute()" title="Route löschen">×</button>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding-top:40px">
+        <a href="apartments.html" class="link-arrow warm">Alle Apartments ansehen</a>
+      </div>
+    </div>
+
+    <!-- RIGHT: Map (70%) -->
+    <div class="vm-map-col">
+      <div class="vm-wrap">
+        <!-- Highlight category filter (top-left overlay) -->
+        <div class="vm-cats">
+          <button class="vm-cat active" data-vmcat="all">Alle Highlights</button>
+          <button class="vm-cat" data-vmcat="gastro">Restaurants</button>
+          <button class="vm-cat" data-vmcat="museum">Museen &amp; Kultur</button>
+          <button class="vm-cat" data-vmcat="park">Parks &amp; Natur</button>
+          <button class="vm-cat" data-vmcat="landmark">Sehenswürdigkeiten</button>
+        </div>
+
+        <!-- Toggle + reset (top-right overlay) -->
+        <div class="vm-toggles">
+          <button class="vm-toggle active" id="vmToggleHotspots">Highlights</button>
+          <button class="vm-toggle active" id="vmToggleConns">Umfeld</button>
+          <button class="vm-toggle" id="vmReset" style="border-color:rgba(26,23,20,.14);color:rgba(26,23,20,.4)">Gesamtansicht</button>
+        </div>
+
+        <!-- Map -->
+        <div id="map-home" style="height:100%;min-height:580px"></div>
+
+        <!-- Detail panel (bottom-right overlay) -->
+        <div class="vm-detail" id="vmDetail">
+          <div class="vm-di" id="vmDetailImg">
+            <div class="vm-di-badge" id="vmDetailBadge"></div>
+          </div>
+          <div class="vm-db">
+            <div class="vm-db-row">
+              <div>
+                <div class="vm-db-name" id="vmDetailName"></div>
+                <div class="vm-db-dist" id="vmDetailDist"></div>
+              </div>
+              <div class="vm-db-price" id="vmDetailPrice"></div>
+            </div>
+            <p class="vm-db-desc" id="vmDetailDesc"></p>
+            <div class="vm-pills" id="vmDetailTags"></div>
+            <div class="vm-divider"></div>
+            <div class="vm-sec">In direkter Nähe</div>
+            <div class="vm-pills" id="vmNearby"></div>
+            <div class="vm-divider"></div>
+            <div class="vm-sec">Wichtige Wege</div>
+            <div class="vm-pills" id="vmTravel"></div>
+            <a href="#" class="vm-cta" id="vmDetailCta">Apartment ansehen →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="vm-legend">
+        <div class="citymap-legend-item"><span class="citymap-legend-dot apt" style="background:var(--warm)"></span>Unsere Apartments</div>
+        <div class="citymap-legend-item"><span class="citymap-legend-dot landmark" style="background:rgba(180,160,120,.7)"></span>Sehenswürdigkeiten</div>
+        <div class="citymap-legend-item"><span class="citymap-legend-dot gastro"></span>Restaurants &amp; Dining</div>
+        <div class="citymap-legend-item"><span class="citymap-legend-dot park"></span>Parks &amp; Natur</div>
+        <div class="citymap-legend-item"><span class="citymap-legend-dot museum"></span>Museen &amp; Kultur</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens. Ihr privates Zuhause in der Stadt.</p>
+        <div class="footer-social">
+          <a href="#">Instagram</a>
+          <a href="#">Airbnb</a>
+          <a href="#">WhatsApp</a>
+        </div>
+        <div class="footer-nl">
+          <p class="footer-nl-label">Newsletter</p>
+          <form id="newsletter-form" class="footer-nl-form">
+            <input class="footer-nl-input" type="email" placeholder="Ihre E-Mail-Adresse" required>
+            <button class="footer-nl-btn" type="submit">→</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Apartments</h4>
+        <ul>
+          <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+          <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+          <li><a href="apartment.html?id=lehel">Lehel</a></li>
+          <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+          <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+          <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+          <li><a href="apartment.html?id=tuerkenviertel">Türkenviertel</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Ludwig</h4>
+        <ul>
+          <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="buchung.html">Anfrage stellen</a></li>
+          <li><a href="apartments.html#map">Kartenansicht</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kontakt</h4>
+        <ul>
+          <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+          <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+          <li><a href="#">München, Bayern</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        <a href="#">Impressum</a>
+        <a href="#">Datenschutz</a>
+        <a href="#">AGB</a>
+      </div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH · München</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/de.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+
+// Hero search — passes district + dates + guests through to apartments.html (and onward to buchung.html)
+function doHeroSearch(){
+  const d        = document.getElementById('search-district').value;
+  const checkin  = document.getElementById('hs-checkin')?.value || '';
+  const checkout = document.getElementById('hs-checkout')?.value || '';
+  const guests   = document.getElementById('hs-guests')?.value  || '';
+
+  // Persist for booking page (so user lands in buchung.html with dates pre-filled)
+  try {
+    sessionStorage.setItem('ludwig_search', JSON.stringify({
+      district: d, checkin, checkout, guests, ts: Date.now()
+    }));
+  } catch(e){ /* sessionStorage may be disabled — fail silently */ }
+
+  // Build URL params for apartments.html
+  const params = new URLSearchParams();
+  if (d)        params.set('district', d);
+  if (checkin)  params.set('checkin',  checkin);
+  if (checkout) params.set('checkout', checkout);
+  if (guests)   params.set('guests',   guests);
+  const qs = params.toString();
+  window.location.href = 'apartments.html' + (qs ? '?' + qs : '');
+}
+
+function updateHeroNights() {
+  const inFP  = document.getElementById('hs-checkin')?._flatpickr;
+  const outFP = document.getElementById('hs-checkout')?._flatpickr;
+  const nightsEl = document.getElementById('hs-nights');
+  if (!inFP || !outFP || !nightsEl) return;
+  const a = inFP.selectedDates[0], b = outFP.selectedDates[0];
+  if (a && b) {
+    const n = Math.round((b - a) / 86400000);
+    if (n > 0) { nightsEl.textContent = n + ' Nacht' + (n > 1 ? 'e' : ''); nightsEl.style.display = 'block'; return; }
+  }
+  nightsEl.style.display = 'none';
+}
+
+// District picker
+(function(){
+  const field = document.getElementById('hs-district-field');
+  const panel = document.getElementById('hs-district-panel');
+  const display = document.getElementById('hs-district-display');
+  const hidden = document.getElementById('search-district');
+  if (!field || !panel) return;
+
+  field.addEventListener('click', function(e) {
+    if (e.target.closest('.hs-dist-opt')) return;
+    panel.classList.toggle('open');
+  });
+
+  panel.querySelectorAll('.hs-dist-opt').forEach(opt => {
+    opt.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const val = this.dataset.value;
+      const label = this.dataset.label;
+      hidden.value = val;
+      display.textContent = label || 'Alle Viertel';
+      panel.querySelectorAll('.hs-dist-opt').forEach(o => o.classList.remove('selected'));
+      this.classList.add('selected');
+      panel.classList.remove('open');
+    });
+  });
+
+  // Close on outside click
+  document.addEventListener('click', function(e) {
+    if (!field.contains(e.target)) panel.classList.remove('open');
+  });
+})();
+
+// Featured apartments (first 3)
+(function(){
+  const grid = document.getElementById('featured-grid');
+  if(!grid) return;
+  APARTMENTS.slice(0,3).forEach(a => {
+    grid.innerHTML += `
+    <a href="apartment.html?id=${a.id}" class="apt-card reveal">
+      <div class="apt-img-wrap">
+        <img class="apt-img" src="${a.images[0]}" alt="${a.name}" loading="lazy">
+        ${a.badge ? `<div class="apt-badge">${a.badge}</div>` : ''}
+      </div>
+      <div class="apt-body">
+        <p class="apt-district">${a.district}</p>
+        <h3 class="apt-name">${a.name}</h3>
+        <p class="apt-tagline">${a.tagline}</p>
+        <div class="apt-specs">
+          <span class="apt-spec">${icon('bed',14)} ${a.bedrooms} Schlafzimmer</span>
+          <span class="apt-spec">${icon('guests',14)} bis ${a.guests} Gäste</span>
+          <span class="apt-spec">${icon('size',14)} ${a.size} m²</span>
+          ${a.balcony ? `<span class="apt-spec">${icon('balcony',14)} Balkon</span>` : ''}
+        </div>
+        <div class="apt-footer">
+          <div class="apt-price-block">
+            <span class="apt-price-from">ab</span>
+            <span class="apt-price-num">${a.pricePerNight}</span> <span class="apt-price-unit">€ / Nacht</span>
+          </div>
+          <div class="apt-rating">
+            <div class="apt-stars">${'★'.repeat(5)}</div>
+            <div class="apt-review-count">${a.reviewCount} Bewertungen</div>
+          </div>
+        </div>
+        <div class="apt-cta">Apartment ansehen</div>
+      </div>
+    </a>`;
+  });
+  // Trigger reveal for newly added
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+    const obs = new IntersectionObserver(en => { en.forEach(e => { if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}}); },{threshold:.1});
+    obs.observe(el);
+  });
+})();
+
+// Reviews
+(function(){
+  const grid = document.getElementById('reviews-grid');
+  if(!grid) return;
+  grid.innerHTML = REVIEWS.slice(0,3).map(r => `
+    <div class="review-card reveal">
+      <div class="review-stars">${'<span class="review-star">★</span>'.repeat(r.rating)}</div>
+      <p class="review-text">${r.text}</p>
+      <div class="review-footer">
+        <div class="review-avatar" style="background:${r.color}">${r.initials}</div>
+        <div>
+          <div class="review-author-name">${r.name}</div>
+          <div class="review-author-meta">${r.location} · ${r.apt}</div>
+        </div>
+      </div>
+      <div class="review-platform-badge">${r.platform}</div>
+    </div>`).join('');
+  // Trigger reveal for dynamically added cards
+  grid.querySelectorAll('.reveal').forEach(el => {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
+    }, {threshold: 0.08});
+    obs.observe(el);
+  });
+})();
+
+// ─── VIERTEL MAP (fused: Districts + City Map with Detail Panel) ────────────
+(function(){
+  const el = document.getElementById('map-home');
+  if(!el || typeof L === 'undefined') return;
+
+  // ── Data ────────────────────────────────────────────────
+  const HOTSPOTS = [
+    // Landmarks
+    {name:'Marienplatz',          lat:48.1373, lng:11.5754, cat:'landmark'},
+    {name:'Frauenkirche',         lat:48.1388, lng:11.5736, cat:'landmark'},
+    {name:'Residenz München',     lat:48.1406, lng:11.5785, cat:'landmark'},
+    {name:'Odeonsplatz',          lat:48.1424, lng:11.5771, cat:'landmark'},
+    {name:'Olympiapark',          lat:48.1753, lng:11.5461, cat:'landmark'},
+    {name:'Siegestor',            lat:48.1503, lng:11.5808, cat:'landmark'},
+    {name:'Isartor',              lat:48.1343, lng:11.5800, cat:'landmark'},
+    {name:'Schloss Nymphenburg',  lat:48.1584, lng:11.5031, cat:'landmark'},
+    {name:'Maximilianstraße',     lat:48.1393, lng:11.5861, cat:'landmark'},
+    // Museen & Kultur
+    {name:'Deutsches Museum',     lat:48.1299, lng:11.5829, cat:'museum'},
+    {name:'Alte Pinakothek',      lat:48.1487, lng:11.5699, cat:'museum'},
+    {name:'Pinakothek der Mod.',  lat:48.1468, lng:11.5714, cat:'museum'},
+    {name:'BMW Museum',           lat:48.1772, lng:11.5561, cat:'museum'},
+    {name:'Haus der Kunst',       lat:48.1434, lng:11.5842, cat:'museum'},
+    // Parks & Natur
+    {name:'Englischer Garten',    lat:48.1638, lng:11.6053, cat:'park'},
+    {name:'Eisbach Surfer',       lat:48.1441, lng:11.5922, cat:'park'},
+    {name:'Hofgarten',            lat:48.1421, lng:11.5803, cat:'park'},
+    {name:'Isar Promenade',       lat:48.1340, lng:11.5845, cat:'park'},
+    // Restaurants & Gastronomie
+    {name:'Viktualienmarkt',      lat:48.1352, lng:11.5762, cat:'gastro'},
+    {name:'Hofbräuhaus',          lat:48.1376, lng:11.5799, cat:'gastro'},
+    {name:'Chinesischer Turm',    lat:48.1553, lng:11.5918, cat:'gastro'},
+    {name:'Tantris',              lat:48.1709, lng:11.5872, cat:'gastro'},
+    {name:'Matsuhisa Munich',     lat:48.1379, lng:11.5841, cat:'gastro'},
+    {name:'Atelier',              lat:48.1404, lng:11.5682, cat:'gastro'},
+    {name:'Dallmayr Fine Dining', lat:48.1375, lng:11.5767, cat:'gastro'},
+    {name:'Brenner Grill',        lat:48.1385, lng:11.5800, cat:'gastro'},
+    {name:'Gärtnerplatz',         lat:48.1312, lng:11.5734, cat:'gastro'},
+    {name:'Café Reitschule',      lat:48.1562, lng:11.5933, cat:'gastro'},
+    {name:'Fine Dining Bogenhausen', lat:48.1460, lng:11.6100, cat:'gastro'},
+  ];
+
+  const ROUTE_DESTS = {
+    airport:     {name:'Flughafen München', lat:48.3538, lng:11.7861},
+    hbf:         {name:'Hauptbahnhof',      lat:48.1402, lng:11.5600},
+    messe:       {name:'Messe München',     lat:48.1301, lng:11.7219},
+    oktoberfest: {name:'Theresienwiese',    lat:48.1316, lng:11.5496},
+  };
+
+  const CAT_COLOR = {
+    landmark: 'rgba(210,195,170,.85)',
+    museum:   '#8888bb',
+    park:     '#7aab8a',
+    gastro:   '#c47a6a',
+  };
+
+  // ── Map init ─────────────────────────────────────────────
+  const map = L.map(el, {scrollWheelZoom:false, zoomControl:false})
+    .setView([48.145, 11.578], 13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    {attribution:'© CARTO', maxZoom:19}).addTo(map);
+  L.control.zoom({position:'bottomleft'}).addTo(map);
+
+  // Custom CSS for map elements
+  const css = document.createElement('style');
+  css.textContent = `
+    .vm-apt-mkr{font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:1.5px;background:#c9b996;color:#1a1714;padding:6px 11px;white-space:nowrap;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(0,0,0,.25);border:1px solid rgba(201,185,150,.4)}
+    .vm-apt-mkr:hover{background:#b8a580;color:#faf8f4;transform:translateY(-2px)}
+    .vm-apt-mkr.sel{background:#1a1714;color:#faf8f4;box-shadow:0 0 0 2px #c9b996,0 4px 16px rgba(0,0,0,.3)}
+    .vm-hs-tip{background:rgba(250,248,244,.97)!important;border:1px solid rgba(26,23,20,.12)!important;border-radius:0!important;box-shadow:0 2px 12px rgba(0,0,0,.1)!important;font-family:'Jost',sans-serif!important;font-size:9.5px!important;letter-spacing:1.5px!important;text-transform:uppercase!important;color:rgba(26,23,20,.65)!important;padding:5px 10px!important;white-space:nowrap}
+    .vm-hs-tip::before{display:none!important}
+    .vm-dest-mkr{font-family:'Jost',sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;background:#1a1714;color:#faf8f4;padding:7px 13px;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+  `;
+  document.head.appendChild(css);
+
+  // ── Layer groups ─────────────────────────────────────────
+  const hsLayer  = L.layerGroup().addTo(map);
+  const connLayer = L.layerGroup().addTo(map);
+  const selLayer = L.layerGroup().addTo(map);
+  const aptLayer = L.layerGroup().addTo(map);
+  let routeLayer = null, destMkr = null;
+
+  let selIdx     = 0;
+  let activeCat  = 'all';
+  let showHots   = true;
+  let showConns  = true;
+
+  // ── Hotspot rendering ────────────────────────────────────
+  function renderHotspots() {
+    hsLayer.clearLayers();
+    if(!showHots) return;
+    const list = activeCat === 'all' ? HOTSPOTS : HOTSPOTS.filter(h => h.cat === activeCat);
+    list.forEach(h => {
+      const col = CAT_COLOR[h.cat] || 'rgba(200,190,175,.7)';
+      const icon = L.divIcon({
+        className:'',
+        html:`<div style="width:9px;height:9px;border-radius:50%;background:${col};border:1px solid rgba(0,0,0,.4);box-shadow:0 0 6px ${col}88"></div>`,
+        iconSize:[9,9], iconAnchor:[4,4]
+      });
+      L.marker([h.lat,h.lng],{icon}).addTo(hsLayer)
+        .bindTooltip(h.name,{direction:'top',offset:[0,-7],className:'vm-hs-tip'});
+    });
+  }
+
+  // ── Apartment markers ─────────────────────────────────────
+  const aptMkrs = [];
+  APARTMENTS.forEach((a,i) => {
+    const mkr = L.marker([a.lat,a.lng], {
+      icon: L.divIcon({className:'', html:`<div class="vm-apt-mkr">${a.pricePerNight}€</div>`, iconSize:[64,30], iconAnchor:[32,30]})
+    }).addTo(aptLayer);
+    mkr.on('click', () => focusApt(i));
+    aptMkrs.push(mkr);
+  });
+
+  function refreshAptIcons() {
+    aptMkrs.forEach((mkr,i) => {
+      mkr.setIcon(L.divIcon({
+        className:'',
+        html:`<div class="vm-apt-mkr${i===selIdx?' sel':''}">${APARTMENTS[i].pricePerNight}€</div>`,
+        iconSize:[64,30], iconAnchor:[32,30]
+      }));
+    });
+  }
+
+  // ── Selection context (rings + connections) ───────────────
+  function renderContext(a) {
+    selLayer.clearLayers();
+    connLayer.clearLayers();
+
+    // Two concentric rings
+    L.circle([a.lat,a.lng],{radius:320, color:'rgba(201,185,150,.4)', weight:1, fillColor:'rgba(201,185,150,.07)', fillOpacity:1}).addTo(selLayer);
+    L.circle([a.lat,a.lng],{radius:680, color:'rgba(201,185,150,.18)', weight:1, fillColor:'rgba(201,185,150,.03)', fillOpacity:1}).addTo(selLayer);
+
+    // District label above apt
+    const distLabel = L.divIcon({
+      className:'',
+      html:`<div style="font-family:'Jost',sans-serif;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;background:rgba(201,185,150,.18);color:rgba(250,248,244,.9);border:1px solid rgba(201,185,150,.28);padding:5px 11px;white-space:nowrap;backdrop-filter:blur(8px)">${a.district}</div>`,
+      iconAnchor:[40,34]
+    });
+    L.marker([a.lat + 0.0032, a.lng], {icon:distLabel, interactive:false}).addTo(selLayer);
+
+    // Connection lines to 3 nearest hotspots
+    if(showConns) {
+      const sorted = [...HOTSPOTS]
+        .map(h => ({...h, d: Math.hypot(h.lat-a.lat, h.lng-a.lng)}))
+        .sort((x,y) => x.d - y.d)
+        .slice(0,3);
+      sorted.forEach(h => {
+        L.polyline([[a.lat,a.lng],[h.lat,h.lng]], {
+          color:'#c9b996', weight:1.2, opacity:.32, dashArray:'2 7'
+        }).addTo(connLayer);
+      });
+    }
+  }
+
+  // ── Detail panel ──────────────────────────────────────────
+  function updateDetailPanel(a) {
+    document.getElementById('vmDetailImg').style.backgroundImage = `url('${a.images[0]}')`;
+    document.getElementById('vmDetailBadge').textContent = a.badge || a.district;
+    document.getElementById('vmDetailName').textContent = a.name;
+    document.getElementById('vmDetailDist').textContent = a.district + ' · ' + a.address;
+    document.getElementById('vmDetailPrice').textContent = 'ab ' + a.pricePerNight + ' €';
+    document.getElementById('vmDetailDesc').textContent = a.tagline;
+    document.getElementById('vmDetailTags').innerHTML = (a.tags||[]).map(t=>`<span class="vm-pill">${t}</span>`).join('');
+    document.getElementById('vmDetailCta').href = `apartment.html?id=${a.id}`;
+
+    // Nearby (from data.js apt.nearby)
+    const nb = (a.nearby||[]).slice(0,3);
+    document.getElementById('vmNearby').innerHTML = nb.map(n=>`<span class="vm-pill"><strong style="color:rgba(26,23,20,.75)">${n.name}</strong> · ${n.walk}</span>`).join('') || '<span class="vm-pill" style="color:rgba(26,23,20,.3)">Daten werden geladen…</span>';
+
+    // Travel (static estimates, overridden by OSRM if route active)
+    document.getElementById('vmTravel').innerHTML = `
+      <span class="vm-travel-pill">✈ Flughafen ~35 min</span>
+      <span class="vm-travel-pill">🚂 Hauptbahnhof ~12 min</span>
+      <span class="vm-travel-pill">◎ Marienplatz ~10 min</span>`;
+  }
+
+  // ── Focus apartment ───────────────────────────────────────
+  function focusApt(i) {
+    selIdx = i;
+    const a = APARTMENTS[i];
+    refreshAptIcons();
+    renderContext(a);
+    updateDetailPanel(a);
+    map.flyTo([a.lat, a.lng], 14.2, {duration:1.1});
+    const activeRouteBtn = document.querySelector('.citymap-dest-btn.active');
+    if(activeRouteBtn) calcRoute(activeRouteBtn.dataset.dest);
+  }
+
+  // ── Route calculation (OSRM) ──────────────────────────────
+  window.clearMapRoute = function() {
+    if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}
+    if(destMkr){map.removeLayer(destMkr);destMkr=null;}
+    document.querySelectorAll('.citymap-dest-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('routeResult').style.display = 'none';
+    const a = APARTMENTS[selIdx];
+    map.flyTo([a.lat,a.lng], 14.2, {duration:.8});
+  };
+
+  async function calcRoute(destId) {
+    const apt = APARTMENTS[selIdx];
+    const dest = ROUTE_DESTS[destId];
+    if(!apt||!dest) return;
+
+    const routeResult = document.getElementById('routeResult');
+    const routeText   = document.getElementById('routeText');
+    routeResult.style.display = 'flex';
+    routeText.textContent = 'Route wird berechnet …';
+    if(routeLayer){map.removeLayer(routeLayer);routeLayer=null;}
+    if(destMkr){map.removeLayer(destMkr);destMkr=null;}
+
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${apt.lng},${apt.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const d   = await res.json();
+      if(d.routes && d.routes[0]) {
+        const route  = d.routes[0];
+        const coords = route.geometry.coordinates.map(c=>[c[1],c[0]]);
+        routeLayer   = L.polyline(coords, {color:'#c9b996', weight:3.5, opacity:.9}).addTo(map);
+        const dIcon = L.divIcon({className:'', html:`<div class="vm-dest-mkr">${dest.name}</div>`, iconAnchor:[60,15]});
+        destMkr = L.marker([dest.lat,dest.lng],{icon:dIcon}).addTo(map);
+        map.fitBounds(routeLayer.getBounds(),{padding:[80,360]});
+
+        const mins = Math.round(route.duration/60);
+        const km   = (route.distance/1000).toFixed(1);
+        const h    = Math.floor(mins/60), m = mins%60;
+        const timeStr = h>0 ? `${h}h ${m} min` : `${m} min`;
+        routeText.textContent = `${apt.district} → ${dest.name}: ${timeStr} (${km} km)`;
+
+        // Update travel pills with real data
+        document.getElementById('vmTravel').innerHTML =
+          `<span class="vm-travel-pill" style="border-color:var(--warm);color:var(--warm);font-weight:500">${dest.name} · ${timeStr}</span>
+           <span class="vm-travel-pill">✈ Flughafen ~35 min</span>
+           <span class="vm-travel-pill">🚂 Hauptbahnhof ~12 min</span>`;
+      } else {
+        routeText.textContent = 'Route konnte nicht berechnet werden.';
+      }
+    } catch(e) {
+      routeText.textContent = 'Verbindungsfehler — bitte erneut versuchen.';
+    }
+  }
+
+  // ── Route buttons ─────────────────────────────────────────
+  document.querySelectorAll('.citymap-dest-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const wasActive = this.classList.contains('active');
+      document.querySelectorAll('.citymap-dest-btn').forEach(b=>b.classList.remove('active'));
+      if(wasActive) clearMapRoute();
+      else { this.classList.add('active'); calcRoute(this.dataset.dest); }
+    });
+  });
+
+  // ── Category filter ───────────────────────────────────────
+  document.querySelectorAll('.vm-cat').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.vm-cat').forEach(b=>b.classList.remove('active'));
+      this.classList.add('active');
+      activeCat = this.dataset.vmcat;
+      renderHotspots();
+    });
+  });
+
+  // ── Toggle buttons ────────────────────────────────────────
+  document.getElementById('vmToggleHotspots')?.addEventListener('click', function() {
+    showHots = !showHots;
+    this.classList.toggle('active', showHots);
+    renderHotspots();
+  });
+
+  document.getElementById('vmToggleConns')?.addEventListener('click', function() {
+    showConns = !showConns;
+    this.classList.toggle('active', showConns);
+    renderContext(APARTMENTS[selIdx]);
+  });
+
+  document.getElementById('vmReset')?.addEventListener('click', function() {
+    clearMapRoute();
+    const bounds = L.latLngBounds(APARTMENTS.map(a=>[a.lat,a.lng]));
+    map.flyToBounds(bounds.pad(0.18), {duration:1.1});
+  });
+
+  // ── Map zoom = re-render hotspot labels ───────────────────
+  map.on('zoomend', renderHotspots);
+
+  // ── Initialize ────────────────────────────────────────────
+  renderHotspots();
+  focusApt(0);
+})();
+
+// ─── MINI MAP TEASER ──────────────────────────────────────────────────────
+(function(){
+  const el = document.getElementById('map-home-mini');
+  const wrap = document.getElementById('map-teaser-wrap');
+  if(!el || typeof L === 'undefined' || typeof APARTMENTS === 'undefined') return;
+
+  // Apartment marker CSS
+  const miniCSS = document.createElement('style');
+  miniCSS.textContent = `.mini-apt-mkr{font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;background:#c9b996;color:#1a1714;padding:5px 10px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2);transition:all .2s}.mini-apt-mkr:hover{background:#1a1714;color:#faf8f4;transform:translateY(-2px)}`;
+  document.head.appendChild(miniCSS);
+
+  function buildMap(container, opts){
+    const m = L.map(container, {
+      scrollWheelZoom: opts.scroll || false,
+      zoomControl: opts.zoom || false,
+      dragging: opts.drag || false,
+      doubleClickZoom: false,
+      attributionControl: false
+    }).setView([48.148, 11.574], 12);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      {attribution:'© CARTO', maxZoom:19}).addTo(m);
+
+    APARTMENTS.forEach(a => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="mini-apt-mkr">${a.name.replace('Ludwig ','')}</div>`,
+        iconSize: [90, 26], iconAnchor: [45, 26]
+      });
+      L.marker([a.lat, a.lng], {icon}).addTo(m)
+        .bindTooltip(a.name, {direction:'top', offset:[0,-8], className:'vm-hs-tip'});
+    });
+
+    try {
+      const bounds = L.latLngBounds(APARTMENTS.map(a=>[a.lat,a.lng]));
+      m.fitBounds(bounds.pad(0.22));
+    } catch(e){}
+
+    return m;
+  }
+
+  // Build mini map — but invalidate size once container becomes visible
+  const mini = buildMap(el, {});
+
+  function invalidateOnVisible(){
+    if(!wrap) return;
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if(e.isIntersecting){
+          setTimeout(() => mini.invalidateSize(), 120);
+          try {
+            const bounds = L.latLngBounds(APARTMENTS.map(a=>[a.lat,a.lng]));
+            mini.fitBounds(bounds.pad(0.22));
+          } catch(ex){}
+          obs.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.1});
+    obs.observe(wrap);
+  }
+  invalidateOnVisible();
+
+  // Also invalidate after CSS animation completes (~1.2s)
+  setTimeout(() => {
+    mini.invalidateSize();
+    try {
+      const bounds = L.latLngBounds(APARTMENTS.map(a=>[a.lat,a.lng]));
+      mini.fitBounds(bounds.pad(0.22));
+    } catch(e){}
+  }, 1200);
+
+  // Enable interaction on click
+  el.addEventListener('click', () => {
+    mini.scrollWheelZoom.enable();
+    mini.dragging.enable();
+  }, {once: true});
+
+  // ── Map expand overlay ────────────────────────────────────────
+  const expandBtn = document.getElementById('map-expand-btn');
+  const overlay   = document.getElementById('map-overlay');
+  const closeBtn  = document.getElementById('map-overlay-close');
+  const overlayInner = document.getElementById('map-overlay-inner');
+  let bigMap = null;
+
+  expandBtn?.addEventListener('click', () => {
+    overlay.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+    // Build big map once
+    if(!bigMap){
+      bigMap = buildMap(overlayInner, {scroll:true, zoom:true, drag:true});
+    }
+    setTimeout(() => bigMap.invalidateSize(), 80);
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+  });
+
+  // Close on backdrop click
+  overlay?.addEventListener('click', e => {
+    if(e.target === overlay){ overlay.style.display = 'none'; document.body.style.overflow = ''; }
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && overlay?.style.display !== 'none'){
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+  });
+})();
+
+// why-ed-item visibility handled via CSS @keyframes (no JS needed)
+
+// Collection tabs
+document.querySelectorAll('.coll-tab').forEach((tab,i)=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.coll-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.coll-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.coll-panel')[i]?.classList.add('active');
+  });
+});
+
+// Hero search datepicker — Ludwig dark theme via CSS overrides
+(function(){
+  if(typeof flatpickr === 'undefined') return;
+
+  function positionAbove(instance){
+    const cal = instance.calendarContainer;
+    const inp = instance.element;
+    const rect = inp.getBoundingClientRect();
+    const calH = cal.offsetHeight || 310;
+    cal.style.top  = (window.pageYOffset + rect.top - calH - 8) + 'px';
+    cal.style.left = rect.left + 'px';
+  }
+
+  const locale = (flatpickr.l10ns && flatpickr.l10ns.de) ? flatpickr.l10ns.de : undefined;
+
+  const fpIn = flatpickr('#hs-checkin', {
+    locale,
+    dateFormat: 'd. M Y',
+    minDate: 'today',
+    appendTo: document.body,
+    onOpen: (_,__,inst) => positionAbove(inst),
+    onChange: ([d]) => {
+      if(window._fpOut) window._fpOut.set('minDate', d || 'today');
+      updateHeroNights();
+    }
+  });
+
+  window._fpOut = flatpickr('#hs-checkout', {
+    locale,
+    dateFormat: 'd. M Y',
+    minDate: 'today',
+    appendTo: document.body,
+    onOpen: (_,__,inst) => positionAbove(inst),
+    onChange: updateHeroNights
+  });
+
+  // Clicking anywhere in the field (not just the tiny input) opens the calendar
+  document.querySelectorAll('.hs-field').forEach(field => {
+    const inp = field.querySelector('#hs-checkin, #hs-checkout');
+    if(!inp) return;
+    field.addEventListener('click', function(e){
+      if(e.target !== inp) inp._flatpickr?.open();
+    });
+  });
+})();
+
+// Newsletter (footer)
+document.getElementById('newsletter-form')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const orig = btn.textContent;
+  btn.textContent = 'Danke! ✓';
+  btn.style.background = '#4a7c59';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';},3500);
+});
+
+// Newsletter (blog section)
+document.getElementById('newsletter-form-main')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  const btn = e.target.querySelector('button');
+  const orig = btn.textContent;
+  input.value = '';
+  btn.textContent = 'Angemeldet ✓';
+  btn.style.background = '#4a7c59';
+  btn.disabled = true;
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='';btn.disabled=false;},4000);
+});
+</script>
+</body>
+</html>

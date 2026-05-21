@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kontakt — LUDWIG München</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+
+/* ── Service Promise Band ── */
+.service-promise { background: var(--ivory); padding: 80px 48px; border-bottom: 1px solid rgba(26,23,20,.07); }
+.service-promise-inner { max-width: 1200px; margin: 0 auto; }
+.service-promise-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 52px; border-top: 1px solid rgba(26,23,20,.08); }
+.sp-item { padding: 36px 28px; border-right: 1px solid rgba(26,23,20,.08); text-align: center; transition: background .3s; }
+.sp-item:last-child { border-right: none; }
+.sp-item:hover { background: rgba(201,185,150,.04); }
+.sp-icon { width: 48px; height: 48px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201,185,150,.4); color: var(--warm); transition: background .3s, border-color .3s; }
+.sp-item:hover .sp-icon { border-color: var(--warm); background: rgba(201,185,150,.06); }
+.sp-title { font-family: var(--serif); font-size: 22px; font-weight: 300; color: var(--charcoal); margin-bottom: 12px; }
+.sp-body { font-family: var(--sans); font-size: 12.5px; font-weight: 300; line-height: 1.85; color: var(--mid); }
+
+/* ── Contact Layout ── */
+.contact-layout { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding: 80px 48px 96px; }
+
+/* ── Contact channels ── */
+.contact-channel { display: flex; gap: 24px; align-items: flex-start; padding: 28px 0; border-bottom: 1px solid var(--light); }
+.contact-channel:first-of-type { border-top: 1px solid var(--light); margin-top: 44px; }
+.contact-channel-icon { width: 44px; height: 44px; background: rgba(232,226,214,.5); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--charcoal); transition: background .3s; }
+.contact-channel:hover .contact-channel-icon { background: rgba(201,185,150,.18); }
+.contact-channel-label { font-family: var(--sans); font-size: 8.5px; letter-spacing: 3.5px; text-transform: uppercase; color: var(--warm); margin-bottom: 7px; }
+.contact-channel-val { font-family: var(--serif); font-size: 23px; font-weight: 300; color: var(--charcoal); margin-bottom: 5px; text-decoration: none; display: block; transition: color .25s; }
+.contact-channel-val:hover { color: var(--warm); }
+.contact-channel-note { font-family: var(--sans); font-size: 12px; color: var(--mid); line-height: 1.65; }
+
+.contact-hours { margin-top: 40px; }
+.contact-hours-title { font-family: var(--serif); font-size: 28px; font-weight: 300; margin-bottom: 22px; }
+.hours-grid { display: grid; gap: 0; }
+.hours-row { display: flex; justify-content: space-between; font-family: var(--sans); font-size: 13px; padding: 14px 0; border-bottom: 1px solid var(--light); color: var(--mid); }
+.hours-row span:last-child { color: var(--charcoal); font-weight: 400; }
+
+/* ── Form ── */
+.contact-form-title { font-family: var(--serif); font-size: 40px; font-weight: 300; margin-bottom: 10px; line-height: 1.05; }
+.contact-form-sub { font-family: var(--sans); font-size: 13.5px; color: var(--mid); margin-bottom: 40px; line-height: 1.85; }
+
+/* ── Map ── */
+.contact-map-section { background: var(--ivory); border-top: 1px solid rgba(26,23,20,.07); }
+.contact-map-header { padding: 72px 48px 40px; max-width: 1400px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+#contact-map { height: 580px; position: relative; }
+.cmap-wrap { position: relative; }
+.contact-map-apt-list { position: absolute; top: 20px; left: 20px; z-index: 500; background: rgba(250,248,244,.97); backdrop-filter: blur(14px); border: 1px solid rgba(26,23,20,.1); box-shadow: 0 4px 24px rgba(0,0,0,.1); width: 240px; max-height: 540px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(201,185,150,.3) transparent; }
+.contact-map-apt-list::-webkit-scrollbar { width: 4px; }
+.contact-map-apt-list::-webkit-scrollbar-thumb { background: rgba(201,185,150,.3); }
+.cmal-header { font-family: var(--sans); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: rgba(26,23,20,.4); padding: 14px 16px 12px; border-bottom: 1px solid rgba(26,23,20,.08); }
+.cmal-item { padding: 14px 16px; cursor: pointer; transition: background .2s; border-left: 2px solid transparent; }
+.cmal-item:hover { background: rgba(201,185,150,.08); border-left-color: rgba(201,185,150,.4); }
+.cmal-item.active { background: rgba(201,185,150,.1); border-left-color: var(--warm); }
+.cmal-district { font-family: var(--sans); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--warm); margin-bottom: 3px; }
+.cmal-name { font-family: var(--serif); font-size: 15px; font-weight: 300; color: var(--charcoal); margin-bottom: 3px; }
+.cmal-addr { font-family: var(--sans); font-size: 10px; color: var(--mid); line-height: 1.4; }
+@media(max-width:760px){
+  .contact-map-apt-list { display: none; }
+  .contact-map-header { padding: 48px 24px 28px; flex-direction: column; align-items: flex-start; }
+}
+
+/* ── FAQ ── */
+.faq { background: var(--ivory); padding: 80px 48px 108px; border-top: 1px solid rgba(26,23,20,.07); }
+.faq-inner { max-width: 880px; margin: 0 auto; }
+.faq-categories { display: flex; gap: 0; flex-wrap: wrap; border-bottom: 1px solid var(--light); margin-bottom: 52px; }
+.faq-cat-btn { font-family: var(--sans); font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; padding: 16px 26px; border: none; background: none; color: var(--mid); cursor: pointer; border-bottom: 2px solid transparent; transition: all .25s; }
+.faq-cat-btn.active { color: var(--charcoal); border-bottom-color: var(--warm); }
+.faq-item { border-bottom: 1px solid var(--light); }
+.faq-question { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; cursor: pointer; font-family: var(--serif); font-size: 21px; font-weight: 300; gap: 20px; transition: color .25s; }
+.faq-question:hover { color: var(--warm); }
+.faq-toggle { width: 30px; height: 30px; border: 1px solid var(--light); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .3s; }
+.faq-toggle svg { transition: transform .3s; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+.faq-answer-inner { font-family: var(--sans); font-size: 14px; line-height: 1.95; color: var(--mid); padding-bottom: 28px; }
+.faq-item.open .faq-toggle { background: var(--warm); border-color: var(--warm); }
+.faq-item.open .faq-toggle svg { transform: rotate(45deg); }
+.faq-item.open .faq-answer { max-height: 400px; }
+
+/* Leaflet popup on contact map */
+.leaflet-popup-content-wrapper { background: #fff !important; border-radius: 0 !important; box-shadow: 0 8px 24px rgba(0,0,0,.12) !important; padding: 0 !important; border: 1px solid rgba(26,23,20,.1) !important; }
+.leaflet-popup-tip-container { display: none !important; }
+.leaflet-popup-content { margin: 0 !important; }
+.leaflet-popup-close-button { color: var(--mid) !important; top: 8px !important; right: 10px !important; }
+
+@media(max-width:1024px){
+  .service-promise-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media(max-width:900px){
+  .contact-layout { grid-template-columns: 1fr; gap: 60px; padding: 72px 24px; }
+  .contact-map-header { padding: 48px 24px 32px; }
+  .faq { padding: 72px 24px; }
+  .service-promise { padding: 60px 24px; }
+  .service-promise-grid { grid-template-columns: 1fr 1fr; }
+  .sp-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+}
+@media(max-width:600px){
+  .service-promise-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" id="mobileMenuClose">✕</button>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="apartments.html">Apartments</a>
+    <a href="ueber-uns.html">Über uns</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="buchung.html" style="color:var(--warm)">Anfrage</a>
+  </nav>
+</div>
+
+<!-- NAV -->
+<header class="nav scrolled" id="navbar">
+  <ul class="nav-links">
+    <li><a href="index.html">Start</a></li>
+    <li><a href="apartments.html">Apartments</a></li>
+    <li><a href="ueber-uns.html">Über uns</a></li>
+    <li><a href="kontakt.html" class="active">Kontakt</a></li>
+    <li><a href="blog.html">Blog</a></li>
+  </ul>
+  <a href="index.html" class="nav-logo">
+    <img class="logo-white" src="assets/logo-weiss.png" alt="Ludwig">
+    <img class="logo-black" src="assets/logo-schwarz.png" alt="Ludwig">
+  </a>
+  <div class="nav-right">
+    <a href="buchung.html" class="nav-btn">Anfrage stellen</a>
+    <a href="members.html" class="nav-member" title="Mitgliederbereich">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1556784344-ad913c73cfc4?w=1600&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-content" style="padding-top:68px">
+    <p class="page-hero-label">Wir sind für Sie da</p>
+    <h1 class="page-hero-title">Kontakt<br><em>aufnehmen</em></h1>
+  </div>
+</div>
+
+<!-- SERVICE PROMISE BAND -->
+<div class="service-promise">
+  <div class="service-promise-inner">
+    <p class="section-label" style="color:var(--warm)">Unser Versprechen</p>
+    <h2 class="section-title">Service, der<br><em>begeistert</em></h2>
+    <div class="service-promise-grid">
+      <div class="sp-item reveal">
+        <div class="sp-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="sp-title">Antwort in 2h</h3>
+        <p class="sp-body">Jede Anfrage wird innerhalb von 2 Stunden beantwortet — persönlich, nicht automatisiert.</p>
+      </div>
+      <div class="sp-item reveal">
+        <div class="sp-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.8 19.79 19.79 0 01.01 2.19 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
+        </div>
+        <h3 class="sp-title">24/7 Notfall</h3>
+        <p class="sp-body">Rund um die Uhr erreichbar für Notfälle. Kein Anrufbeantworter, keine Hotline — echte Menschen.</p>
+      </div>
+      <div class="sp-item reveal">
+        <div class="sp-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <h3 class="sp-title">Persönlich</h3>
+        <p class="sp-body">Sie haben stets dieselbe Ansprechperson — vom ersten Kontakt bis nach dem Aufenthalt.</p>
+      </div>
+      <div class="sp-item reveal">
+        <div class="sp-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h3 class="sp-title">Curated Care</h3>
+        <p class="sp-body">Lokal-Empfehlungen, Restaurant-Reservierungen, Transfers — Ihr Aufenthalt wird individuell kuratiert.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT LAYOUT -->
+<div class="contact-layout">
+
+  <!-- LEFT: CHANNELS + HOURS -->
+  <div class="contact-info reveal">
+    <p class="section-label">Direkt erreichen</p>
+    <h2 class="section-title">Sprechen Sie<br><em>mit uns</em></h2>
+
+    <div class="contact-channel">
+      <div class="contact-channel-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.8 19.79 19.79 0 01.01 2.19 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z"/></svg>
+      </div>
+      <div>
+        <p class="contact-channel-label">Telefon</p>
+        <a class="contact-channel-val" href="tel:+4989000000">+49 89 000 000</a>
+        <p class="contact-channel-note">Täglich 8–21 Uhr. Notfall: +49 89 000 001 (24/7)</p>
+      </div>
+    </div>
+
+    <div class="contact-channel">
+      <div class="contact-channel-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <div>
+        <p class="contact-channel-label">E-Mail</p>
+        <a class="contact-channel-val" href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a>
+        <p class="contact-channel-note">Antwort innerhalb von 2 Stunden garantiert.</p>
+      </div>
+    </div>
+
+    <div class="contact-channel">
+      <div class="contact-channel-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      </div>
+      <div>
+        <p class="contact-channel-label">WhatsApp</p>
+        <a class="contact-channel-val" href="https://wa.me/4989000000" target="_blank">+49 89 000 000</a>
+        <p class="contact-channel-note">Schnelle Rückmeldung — auch für Fotos und Wünsche.</p>
+      </div>
+    </div>
+
+    <div class="contact-channel">
+      <div class="contact-channel-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </div>
+      <div>
+        <p class="contact-channel-label">Instagram</p>
+        <a class="contact-channel-val" href="https://instagram.com" target="_blank">@ludwigmuenchen</a>
+        <p class="contact-channel-note">Einblicke in Apartments, München & unser Team.</p>
+      </div>
+    </div>
+
+    <div class="contact-hours">
+      <h3 class="contact-hours-title">Erreichbarkeit</h3>
+      <div class="hours-grid">
+        <div class="hours-row"><span>Montag – Freitag</span><span>8:00 – 21:00 Uhr</span></div>
+        <div class="hours-row"><span>Samstag</span><span>9:00 – 19:00 Uhr</span></div>
+        <div class="hours-row"><span>Sonntag & Feiertage</span><span>10:00 – 18:00 Uhr</span></div>
+        <div class="hours-row"><span>Notfall (24/7)</span><span>+49 89 000 001</span></div>
+        <div class="hours-row"><span>Check-in Zeiten</span><span>Flexibel nach Absprache</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: FORM -->
+  <div class="contact-form-wrap reveal">
+    <h2 class="contact-form-title">Schreiben Sie<br><em>uns</em></h2>
+    <p class="contact-form-sub">Fragen zur Buchung, zu einem Apartment, Sonderwünsche oder eine einfache Anfrage — wir freuen uns von Ihnen zu hören und antworten persönlich.</p>
+
+    <form class="form-grid" id="contact-form" action="https://formspree.io/f/your-form-id" method="POST">
+      <div class="form-field">
+        <label class="form-label">Vorname</label>
+        <input class="form-input" name="firstName" type="text" required placeholder="Max">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Nachname</label>
+        <input class="form-input" name="lastName" type="text" required placeholder="Mustermann">
+      </div>
+      <div class="form-field">
+        <label class="form-label">E-Mail</label>
+        <input class="form-input" name="email" type="email" required placeholder="max@example.de">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Telefon (optional)</label>
+        <input class="form-input" name="phone" type="tel" placeholder="+49 ...">
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Wie können wir helfen?</label>
+        <select class="form-select" name="subject">
+          <option>Buchungsanfrage / Verfügbarkeit</option>
+          <option>Frage zu einem Apartment</option>
+          <option>Sonderwunsch / Zusatzservice</option>
+          <option>Check-in / Check-out Frage</option>
+          <option>Langzeitmiete / Corporate</option>
+          <option>Feedback & Bewertung</option>
+          <option>Sonstiges</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Ihre Nachricht</label>
+        <textarea class="form-textarea" name="message" required placeholder="Teilen Sie uns gerne alle Details mit — je mehr wir wissen, desto besser können wir helfen." style="min-height:160px"></textarea>
+      </div>
+      <div class="form-field full">
+        <button class="btn-dark" type="submit" id="contact-submit" style="padding:18px 48px;width:100%">Nachricht senden</button>
+        <p style="font-family:var(--sans);font-size:11px;color:var(--mid);margin-top:14px;line-height:1.6">
+          Mit dem Absenden stimmen Sie unserer <a href="#" style="color:var(--warm)">Datenschutzerklärung</a> zu. Wir antworten innerhalb von 2 Stunden.
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="contact-map-section">
+  <div class="contact-map-header reveal">
+    <div>
+      <p class="section-label" style="color:var(--warm)">Unsere Standorte</p>
+      <h2 class="section-title">Alle Apartments<br><em>auf der Karte</em></h2>
+    </div>
+    <a href="apartments.html" class="link-arrow warm" style="flex-shrink:0;margin-bottom:8px">Alle Apartments ansehen</a>
+  </div>
+  <div class="cmap-wrap">
+    <div id="contact-map"></div>
+    <div class="contact-map-apt-list" id="cmapList">
+      <div class="cmal-header">7 Standorte in München</div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="faq">
+  <div class="faq-inner">
+    <p class="section-label reveal">Häufige Fragen</p>
+    <h2 class="section-title reveal">Alles, was Sie<br><em>wissen möchten</em></h2>
+
+    <div class="faq-categories" style="margin-top:40px">
+      <button class="faq-cat-btn active" data-cat="all">Alle</button>
+      <button class="faq-cat-btn" data-cat="booking">Buchung</button>
+      <button class="faq-cat-btn" data-cat="arrival">Anreise & Check-in</button>
+      <button class="faq-cat-btn" data-cat="stay">Aufenthalt</button>
+      <button class="faq-cat-btn" data-cat="service">Service</button>
+    </div>
+
+    <div id="faq-list">
+
+      <div class="faq-item" data-cat="arrival">
+        <div class="faq-question">
+          Wie funktioniert der Check-in?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Nach Buchungsbestätigung erhalten Sie eine detaillierte Check-in Anleitung per E-Mail. Auf Wunsch empfangen wir Sie persönlich und zeigen Ihnen das Apartment — oder Sie nutzen unseren flexiblen Self-Check-in mit digitalem Schlüsselcode, der rund um die Uhr funktioniert. Kein Warten, kein Stress.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="arrival">
+        <div class="faq-question">
+          Sind früher Check-in oder spätes Check-out möglich?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Standard Check-in ist ab 15:00 Uhr, Check-out bis 11:00 Uhr. Frühere Anreise oder späteres Auschecken ist nach Absprache häufig möglich — sprechen Sie uns einfach an. Wir tun unser Bestes, um Ihren Zeitplan zu berücksichtigen.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="booking">
+        <div class="faq-question">
+          Wie ist die Stornierungsregelung?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Bei Direktbuchung gilt: kostenlose Stornierung bis 7 Tage vor Anreise. Bei späteren Absagen wird eine Gebühr von 50 % des Gesamtpreises fällig, bei Anreiseverzicht 100 %. Für Buchungen über Airbnb gelten die dort gewählten Stornierungsrichtlinien. Wir empfehlen, bei Unsicherheit eine flexible Tarifoption zu wählen.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="booking">
+        <div class="faq-question">
+          Gibt es eine Mindestaufenthaltsdauer?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Die Mindestaufenthaltsdauer beträgt in der Regel 2 Nächte. In der Hauptsaison (Mai–Oktober) und rund um besondere Events wie das Oktoberfest oder die IAA können verlängerte Mindestaufenthalte von 3–5 Nächten gelten. Für Langzeitaufenthalte ab 14 Nächten bieten wir Sonderkonditionen an.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="booking">
+        <div class="faq-question">
+          Kann ich direkt buchen — ohne Airbnb?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Ja — und wir empfehlen es sogar. Direktbuchungen sind für beide Seiten vorteilhafter: Sie sparen Servicegebühren, und wir können Ihren Aufenthalt noch persönlicher gestalten. Schreiben Sie uns einfach eine Anfrage über das Formular auf dieser Seite oder rufen Sie uns an.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="stay">
+        <div class="faq-question">
+          Was ist in der Reinigungsgebühr enthalten?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Die einmalige Reinigungsgebühr deckt die professionelle Endreinigung sowie die vollständige Neubezug von Betten und Handtüchern ab. Hotelqualitäts-Bettwäsche (400TC Baumwolle) und Badetücher sind stets frisch. Bei Langzeitaufenthalten bieten wir wöchentliche Zwischenreinigung und Wäschewechsel als optionalen Service an.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="stay">
+        <div class="faq-question">
+          Sind Haustiere erlaubt?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">In ausgewählten Apartments sind kleine Haustiere herzlich willkommen — besonders das Haidhausen Gartenapartment eignet sich hervorragend. Bitte informieren Sie uns bei der Buchungsanfrage, damit wir das passende Apartment empfehlen können. Eine Haustierpauschale von 30 € pro Aufenthalt wird erhoben.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="stay">
+        <div class="faq-question">
+          Gibt es Parkmöglichkeiten?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Die Apartments in Maxvorstadt, Haidhausen und Bogenhausen verfügen über dedizierte Stellplätze (Tiefgarage oder Innenhof). Für die übrigen Standorte helfen wir Ihnen gerne, das nächste Parkhaus zu finden — oder empfehlen öffentliche Verkehrsmittel, die in München hervorragend funktionieren.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="service">
+        <div class="faq-question">
+          Welche Zusatzservices bietet Ludwig an?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Wir bieten eine Reihe von Zusatzservices: Flughafen-Transfer, Einkaufsservice vor der Anreise (Kühlschrank befüllen), Restaurant-Reservierungen, Blumenarrangements, Babybetten und -ausstattung, sowie personalisierte München-Stadtführer. Für das Bogenhausen Penthouse steht auf Anfrage ein Concierge-Service zur Verfügung. Sprechen Sie uns an — wir erfüllen so gut wie jeden Wunsch.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="service">
+        <div class="faq-question">
+          Was passiert, wenn im Apartment etwas nicht funktioniert?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Unser Team ist 24/7 erreichbar und reagiert auf Probleme innerhalb von 60 Minuten. Wir haben lokale Techniker und Handwerker auf Abruf. In den meisten Fällen ist das Problem gelöst, bevor es Ihren Aufenthalt merklich beeinflusst. Sollte etwas trotzdem zu einer erheblichen Beeinträchtigung führen, bieten wir selbstverständlich eine angemessene Entschädigung an.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="service">
+        <div class="faq-question">
+          Bieten Sie Langzeitmiete oder Corporate-Arrangements an?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Ja. Für Aufenthalte ab 14 Nächten oder regelmäßige Firmengäste bieten wir attraktive Sonderkonditionen, Sammelrechnungen und individuell vereinbarte Servicepakete. Bitte kontaktieren Sie uns direkt für ein persönliches Angebot — corporate@ludwig-munich.de oder telefonisch.</div></div>
+      </div>
+
+      <div class="faq-item" data-cat="arrival">
+        <div class="faq-question">
+          Kann ich Gepäck vor oder nach meinem Aufenthalt aufbewahren?
+          <div class="faq-toggle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        </div>
+        <div class="faq-answer"><div class="faq-answer-inner">Selbstverständlich. Wir ermöglichen kostenlose Gepäckaufbewahrung am Anreisetag ab 8:00 Uhr sowie am Abreisetag bis 18:00 Uhr. So können Sie den Tag optimal nutzen, ohne sich um Ihre Koffer kümmern zu müssen.</div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="assets/logo-weiss.png" alt="Ludwig">
+        <p>Exklusive Apartments in den schönsten Vierteln Münchens.</p>
+      </div>
+      <div class="footer-col"><h4>Apartments</h4><ul>
+        <li><a href="apartment.html?id=maxvorstadt">Maxvorstadt</a></li>
+        <li><a href="apartment.html?id=schwabing">Schwabing</a></li>
+        <li><a href="apartment.html?id=lehel">Lehel</a></li>
+        <li><a href="apartment.html?id=altstadt">Altstadt</a></li>
+        <li><a href="apartment.html?id=haidhausen">Haidhausen</a></li>
+        <li><a href="apartment.html?id=bogenhausen">Bogenhausen</a></li>
+        <li><a href="apartment.html?id=tuerkenviertel">Türkenviertel</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Ludwig</h4><ul>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="buchung.html">Anfrage stellen</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Kontakt</h4><ul>
+        <li><a href="tel:+4989000000">+49 89 000 000</a></li>
+        <li><a href="mailto:hello@ludwig-munich.de">hello@ludwig-munich.de</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal"><a href="#">Impressum</a><a href="#">Datenschutz</a></div>
+      <span class="footer-copy">© 2025 Ludwig Hospitality GmbH</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/script.js"></script>
+<script>
+// ── Contact map — all 7 apartments ──
+(function() {
+  const el = document.getElementById('contact-map');
+  if (!el || typeof L === 'undefined') return;
+
+  const map = L.map(el, { scrollWheelZoom: false, zoomControl: false })
+    .setView([48.148, 11.575], 13);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© CARTO', maxZoom: 19
+  }).addTo(map);
+
+  // Popup CSS
+  const css = document.createElement('style');
+  css.textContent = `
+    .kmap-popup .leaflet-popup-content-wrapper{background:#fff;border:1px solid rgba(26,23,20,.1);border-radius:0;box-shadow:0 8px 28px rgba(0,0,0,.12);padding:0}
+    .kmap-popup .leaflet-popup-tip-container{display:none}
+    .kmap-popup .leaflet-popup-content{margin:0;width:240px!important}
+    .kmap-popup .leaflet-popup-close-button{color:rgba(26,23,20,.35)!important;top:8px!important;right:10px!important;font-size:16px!important}
+    .kmap-pill{font-family:'Jost',sans-serif;font-size:10px;font-weight:500;letter-spacing:1.5px;background:#c9b996;color:#1a1714;padding:6px 10px;white-space:nowrap;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2);border:1px solid rgba(201,185,150,.4);transition:all .2s}
+    .kmap-pill:hover{background:#b5a27d;color:#fff;transform:translateY(-2px)}
+    .kmap-pill.kmap-sel{background:#1a1714;color:#faf8f4;box-shadow:0 0 0 2px #c9b996,0 4px 16px rgba(0,0,0,.2)}
+  `;
+  document.head.appendChild(css);
+
+  const listEl = document.getElementById('cmapList');
+  const mkrs = [];
+  let selIdx = 0;
+
+  APARTMENTS.forEach((a, i) => {
+    // Marker
+    const mkIcon = () => L.divIcon({
+      className:'',
+      html:`<div class="kmap-pill${i===selIdx?' kmap-sel':''}">${a.pricePerNight}€</div>`,
+      iconSize:[64,30], iconAnchor:[32,30]
+    });
+    const mkr = L.marker([a.lat, a.lng], {icon:mkIcon()}).addTo(map);
+    mkr.bindPopup(`
+      <img src="${a.images[0]}" style="width:100%;height:130px;object-fit:cover;display:block" loading="lazy">
+      <div style="padding:14px 16px 16px">
+        <p style="font-family:'Jost',sans-serif;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:#c9b996;margin-bottom:4px">${a.district}</p>
+        <p style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;color:#1a1714;margin-bottom:4px">${a.name}</p>
+        <p style="font-family:'Jost',sans-serif;font-size:10px;color:rgba(26,23,20,.45);margin-bottom:12px;line-height:1.4">${a.address}</p>
+        <a href="apartment.html?id=${a.id}" style="display:block;text-align:center;background:#c9b996;color:#1a1714;font-family:'Jost',sans-serif;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;padding:10px;text-decoration:none;transition:background .2s">Apartment ansehen</a>
+      </div>
+    `, {className:'kmap-popup', maxWidth:240, minWidth:240, offset:[0,-6]});
+    mkr.on('click', () => selectMkr(i));
+    mkrs.push(mkr);
+
+    // Sidebar list item
+    if(listEl) {
+      const item = document.createElement('div');
+      item.className = 'cmal-item' + (i===0?' active':'');
+      item.innerHTML = `<div class="cmal-district">${a.district}</div><div class="cmal-name">${a.name}</div><div class="cmal-addr">${a.address}</div>`;
+      item.onclick = () => { selectMkr(i); map.panTo([a.lat, a.lng], {animate:true,duration:.6}); mkr.openPopup(); };
+      listEl.appendChild(item);
+    }
+  });
+
+  function selectMkr(i) {
+    selIdx = i;
+    mkrs.forEach((m,idx) => {
+      m.setIcon(L.divIcon({
+        className:'',
+        html:`<div class="kmap-pill${idx===i?' kmap-sel':''}">${APARTMENTS[idx].pricePerNight}€</div>`,
+        iconSize:[64,30], iconAnchor:[32,30]
+      }));
+    });
+    document.querySelectorAll('.cmal-item').forEach((el,idx)=>el.classList.toggle('active',idx===i));
+  }
+
+  // Fit all markers in view
+  const bounds = L.latLngBounds(APARTMENTS.map(a=>[a.lat,a.lng]));
+  map.fitBounds(bounds, {padding:[50,280]});
+})();
+
+// ── Contact form ──
+document.getElementById('contact-form')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('contact-submit');
+  btn.textContent = 'Nachricht gesendet — wir melden uns bald!';
+  btn.style.background = '#4a7c59';
+  setTimeout(() => { btn.textContent = 'Nachricht senden'; btn.style.background = ''; }, 5000);
+});
+
+// ── FAQ accordion ──
+document.querySelectorAll('.faq-question').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+// ── FAQ category filter ──
+document.querySelectorAll('.faq-cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.classList.remove('open');
+      item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+    });
+  });
+});
+</script>
+</body>
+</html>
